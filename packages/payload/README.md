@@ -195,6 +195,17 @@ Without that the edit pages load with nothing where the panel should be, and Pay
 
 **What Payload's own admin asks other sites for.** The panels ask only your site. Payload's JSON field loads its code editor (Monaco) from cdn.jsdelivr.net, and its default avatar asks gravatar.com with a hash of the signed-in person's email address. Both are Payload's. The editor loads on pages with a JSON field you can see: the new-snapshot form and the view, import and proposal pages. A stored snapshot's page has none, so it doesn't ask. The avatar is asked for on every admin page; set `admin.avatar: 'default'` in your Payload config to stop it.
 
+## On its own, and with others
+
+**On its own:** the plugin needs only Payload. It doesn't need OnePedigree, OnePhylogeny or any EXTANT APE Payload plugin.
+
+**Needs:** Payload `^3.80.0` as a peer dependency, with `@payloadcms/ui` `^3.80.0` and React `>=19` optional. No other EXTANT APE plugin is required.
+
+**Works with:**
+- **Labels** (planned for Labels 0.3): ready-made labels offered through `config.custom.labels.providers`, with no import either way.
+
+**Color Theory:** no direct link. The admin panels take Payload's theme colors (see Colors under [Admin panels](#admin-panels)), so they follow Color Theory's admin colors when its `applyToAdmin` option is on. The drawing keeps its own `--ot-*` copies by design.
+
 ## Limits
 
 - A MongoDB document holds at most 16 MB, so very large snapshots can't be stored yet. Imports refuse files over `imports.maxBytes` (default 15 MB).
