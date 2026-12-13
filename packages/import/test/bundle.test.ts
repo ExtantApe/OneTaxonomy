@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createView, indexDataset, sealSnapshot, sha256Bytes, type DatasetSnapshot } from '@extantape/onetaxonomy-core'
 
-import { BUNDLE_FORMAT_VERSION, crc32, isSafeBundlePath, readBundle, readZip, writeBundle, writeZip, type BundleLesson, type BundleProblem } from '../src'
+import { BUNDLE_FORMAT_VERSION, ZipError, crc32, isSafeBundlePath, readBundle, readZip, writeBundle, writeZip, type BundleLesson, type BundleProblem } from '../src'
 import { makeZip } from './zip-helper'
 
 const amniotes = JSON.parse(readFileSync(join(__dirname, '../../../fixtures/amniotes.json'), 'utf8')) as DatasetSnapshot
@@ -41,6 +41,7 @@ const relist = (files: Map<string, Uint8Array>, path: string) =>
 async function problems(b: Uint8Array): Promise<BundleProblem[]> {
   const r = await readBundle(b)
   if (r.ok) throw new Error('expected the bundle to be refused')
+  expect(r).not.toHaveProperty('bundle')
   return r.problems
 }
 
@@ -131,6 +132,31 @@ describe('.onetaxonomy bundles', () => {
       const b = await tamper(full(), (f) => editJson(f, 'manifest.json', (m) => delete m.snapshots))
       expect(await problems(b)).toMatchObject([{ code: 'bad-manifest', message: 'manifest.json pins no snapshot.' }])
     })
+    it('a path listed twice in the manifest', async () => {
+      const b = await tamper(full(), (f) => editJson(f, 'manifest.json', (m) => {
+        const files = m.files as { path: string }[]
+        files.push(files.find((x) => x.path === photo.path)!)
+      }))
+      expect(await problems(b)).toMatchObject([{ code: 'bad-manifest', path: photo.path, message: `${photo.path} is listed twice in manifest.json.` }])
+    })
+    it('a snapshot pin naming an unlisted file', async () => {
+      const path = 'snapshots/fixture-amniotes-1.json'
+      const b = await tamper(full(), (f) => editJson(f, 'manifest.json', (m) => {
+        m.files = (m.files as { path: string }[]).filter((x) => x.path !== path)
+      }))
+      expect(await problems(b)).toMatchObject([{
+        code: 'bad-manifest',
+        path,
+        message: `The pin for fixture-amniotes 1 names ${path}, which the manifest doesn’t list as a snapshot.`,
+      }])
+    })
+    it('a listed snapshot file that no pin names', async () => {
+      const path = 'snapshots/fixture-amniotes-1.json'
+      const b = await tamper(full(), (f) => editJson(f, 'manifest.json', (m) => {
+        delete (m.snapshots as { file?: string }[])[0]!.file
+      }))
+      expect(await problems(b)).toMatchObject([{ code: 'bad-manifest', path, message: `${path} is listed as a snapshot but no pin names it.` }])
+    })
     it('a listed file that is missing', async () => {
       const b = await tamper(full(), (f) => f.delete('views/main.view.json'))
       expect(await problems(b)).toMatchObject([{ code: 'missing-file', path: 'views/main.view.json', message: 'views/main.view.json is listed in the manifest but isn’t in the bundle.' }])
@@ -161,6 +187,16 @@ describe('.onetaxonomy bundles', () => {
       })
       expect(await problems(b)).toMatchObject([{ code: 'bad-json', path: 'views/main.view.json' }])
     })
+    it.each([
+      ['views/main.view.json', 'views/main.view.json isn’t a OneTaxonomy view (Not a OneTaxonomy view).'],
+      ['lessons/turtles.lesson.json', 'lessons/turtles.lesson.json isn’t a OneTaxonomy lesson.'],
+    ])('valid JSON of the wrong kind in %s', async (path, message) => {
+      const b = await tamper(full(), (f) => {
+        f.set(path, bytes('{}'))
+        relist(f, path)
+      })
+      expect(await problems(b)).toMatchObject([{ code: 'bad-content', path, message }])
+    })
     it('an embedded snapshot edited after sealing, even with the manifest updated to match', async () => {
       const b = await tamper(full(), (f) => {
         editJson(f, 'snapshots/fixture-amniotes-1.json', (s) => (s.version = '1-edited'))
@@ -183,6 +219,28 @@ describe('.onetaxonomy bundles', () => {
       })
       expect(await problems(b)).toMatchObject([{ code: 'unpinned', path: 'views/main.view.json' }])
     })
+    it('a view made with a different checksum for the pinned snapshot', async () => {
+      const path = 'views/main.view.json'
+      const other = sealSnapshot({ ...amniotes, version: '2' })
+      const b = await tamper(full(), (f) => {
+        editJson(f, path, (v) => {
+          (v.snapshot as { checksum: string }).checksum = other.checksum!
+        })
+        relist(f, path)
+      })
+      expect(await problems(b)).toMatchObject([{
+        code: 'pin-mismatch',
+        path,
+        message: `${path} was made with a different fixture-amniotes 1 than the one pinned (the checksums differ).`,
+      }])
+    })
+    it.each(['media\\a.png', 'C:x', 'media/./a.png', 'media//a.png', 'media/', 'views/a.png'])('an unsafe media path %s', async (path) => {
+      expect(isSafeBundlePath(path, 'media')).toBe(false)
+      const b = await tamper(full(), (f) =>
+        editJson(f, 'manifest.json', (m) => ((m.files as { path: string }[]).find((x) => x.path === photo.path)!.path = path)),
+      )
+      expect(await problems(b)).toMatchObject([{ code: 'unsafe-path', path }])
+    })
     it('a path that climbs out of its folder', async () => {
       const b = await tamper(full(), (f) =>
         editJson(f, 'manifest.json', (m) => ((m.files as { path: string }[]).find((x) => x.path === 'media/shell.png')!.path = 'media/../../shell.png')),
@@ -191,6 +249,30 @@ describe('.onetaxonomy bundles', () => {
       expect(isSafeBundlePath('/etc/passwd')).toBe(false)
       expect(isSafeBundlePath('views/a.json', 'media')).toBe(false)
       expect(isSafeBundlePath('media/a.png', 'media')).toBe(true)
+    })
+    it.each([
+      { message: /encrypted/, offset: 8, value: 1 },
+      { message: /unsupported compression/, offset: 10, value: 99 },
+      { message: /Damaged central directory/, offset: 0, value: 0 },
+    ])('refuses a ZIP with $message', async ({ message, offset, value }) => {
+      const zip = makeZip({ 'first.txt': 'first', 'second.txt': 'second' }, { deflate: false })
+      const header = new DataView(zip.buffer, zip.byteOffset, zip.byteLength)
+      const central = header.getUint32(zip.length - 6, true)
+      // makeZip writes a 46-byte central header followed by the name, with no extra fields or comment.
+      const second = central + 46 + header.getUint16(central + 28, true)
+      header.setUint16(second + offset, value, true)
+      const result = readZip(zip)
+      await expect(result).rejects.toThrow(ZipError)
+      await expect(result).rejects.toThrow(message)
+    })
+    it('refuses a ZIP64 archive', async () => {
+      const zip = makeZip({ 'a.txt': 'a' }, { deflate: false })
+      const header = new DataView(zip.buffer, zip.byteOffset, zip.byteLength)
+      const end = zip.length - 22
+      header.setUint16(end + 10, 0xffff, true)
+      const result = readZip(zip)
+      await expect(result).rejects.toThrow(ZipError)
+      await expect(result).rejects.toThrow('ZIP64 archives are not supported')
     })
   })
 

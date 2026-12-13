@@ -2,6 +2,31 @@
 
 Each audit lists what this repo promises, the tests that prove it, and the gaps: those closed in the same pass and those left, with why. Audits run after each feature or fix, and at least every 14 days while the repo has commits. Newest first.
 
+## 2026-12-12: bundle and ZIP refusals
+
+Scope: `packages/import/src/bundle.ts` and `zip.ts`. Tests in the import package went from 63 to 79, all in `test/bundle.test.ts`. No code changed.
+
+### Covered
+
+- **Refusals that were untested:** a damaged bundle is refused with a message naming the problem and the file, and nothing is returned. Cases: not a ZIP, no manifest, bad JSON in the manifest or a view, an unknown format version, a manifest missing required parts, a path listed twice, a snapshot pin naming an unlisted file, a listed snapshot no pin names, a missing listed file, checksum and size mismatches, several problems at once, an embedded snapshot edited after sealing or not the pinned one, a view made with an unpinned snapshot or a different checksum, a path that climbs out of its folder, and a ZIP64 archive.
+- **Unlisted files:** left out and reported.
+
+### Gaps added
+
+- The 16 tests above.
+
+### Gaps skipped (and why)
+
+- **Payload access rules for bundles:** already covered over HTTP in the plugin's tests and the example site's smoke test.
+- **Studio dialogs:** mocked in the app's tests; a real dialog needs the desktop app.
+- **ZIP CRC checks and size caps:** stated limits of the reader, so there is nothing promised to test.
+- **`writeBundle` refusing a duplicate snapshot or media path:** left for later.
+
+### Found, reported, not fixed
+
+- `packages/import/src/zip.ts` line 70: duplicate file names in a ZIP are not refused.
+- `packages/import/src/bundle.ts` lines 264 to 268: a snapshot with no checksum is not refused.
+
 ## 2026-11-22: the new app identifier
 
 - Promises: the Mac app's identifier is `com.extantape.onetaxonomy`, and the changelog says plainly that settings and permissions reset once while files are untouched.
