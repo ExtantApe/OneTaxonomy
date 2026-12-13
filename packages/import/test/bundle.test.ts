@@ -94,6 +94,28 @@ describe('.onetaxonomy bundles', () => {
     expect(r.bundle.views).toEqual([view])
   })
 
+  it('refuses a ZIP whose central directory lists a file twice', async () => {
+    const path = 'duplicate.txt'
+    const zip = writeZip([{ path, data: bytes('first') }, { path, data: bytes('second') }])
+    const result = readZip(zip)
+    await expect(result).rejects.toBeInstanceOf(ZipError)
+    await expect(result).rejects.toThrow(`${path} appears twice in the archive`)
+  })
+
+  it('writes snapshot checksums for view and lesson references that omit them', async () => {
+    const snapshot = { id: sealed.id, version: sealed.version }
+    const b = writeBundle({
+      ...base,
+      snapshots: [{ snapshot: amniotes, embed: true }],
+      views: [{ ...view, snapshot }],
+      lessons: [{ ...lesson, snapshot }],
+    })
+    const r = await readBundle(b)
+    if (!r.ok) throw new Error(r.problems.map((p) => p.message).join('\n'))
+    expect(r.bundle.views).toEqual([view])
+    expect(r.bundle.lessons).toEqual([lesson])
+  })
+
   it('refuses to write a view or lesson made with a snapshot the bundle doesn’t pin, or an unsafe media path', () => {
     const other = { ...view, snapshot: { id: 'fixture-amniotes', version: '2' } }
     expect(() => writeBundle({ ...base, snapshots: [{ snapshot: amniotes, embed: true }], views: [other] })).toThrow(/doesn't pin/)
@@ -214,7 +236,7 @@ describe('.onetaxonomy bundles', () => {
     })
     it('a view made with a snapshot the manifest doesn’t pin', async () => {
       const b = await tamper(full(), (f) => {
-        editJson(f, 'views/main.view.json', (v) => (v.snapshot = { id: 'fixture-amniotes', version: '0' }))
+        editJson(f, 'views/main.view.json', (v) => (v.snapshot = { ...view.snapshot, version: '0' }))
         relist(f, 'views/main.view.json')
       })
       expect(await problems(b)).toMatchObject([{ code: 'unpinned', path: 'views/main.view.json' }])
@@ -233,6 +255,15 @@ describe('.onetaxonomy bundles', () => {
         path,
         message: `${path} was made with a different fixture-amniotes 1 than the one pinned (the checksums differ).`,
       }])
+    })
+    it.each(['views/main.view.json', 'lessons/turtles.lesson.json'])('refuses %s with no string snapshot checksum', async (path) => {
+      for (const checksum of [undefined, 123]) {
+        const b = await tamper(full(), (f) => {
+          editJson(f, path, (v) => (v.snapshot = { id: sealed.id, version: sealed.version, checksum }))
+          relist(f, path)
+        })
+        expect(await problems(b)).toMatchObject([{ code: 'pin-mismatch', path, message: expect.stringContaining('reference carries no checksum') }])
+      }
     })
     it.each(['media\\a.png', 'C:x', 'media/./a.png', 'media//a.png', 'media/', 'views/a.png'])('an unsafe media path %s', async (path) => {
       expect(isSafeBundlePath(path, 'media')).toBe(false)

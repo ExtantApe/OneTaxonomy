@@ -26,6 +26,10 @@ Scope: `packages/import/src/bundle.ts` and `zip.ts`. Tests in the import package
 
 - `packages/import/src/zip.ts` line 70: duplicate file names in a ZIP are not refused.
 - `packages/import/src/bundle.ts` lines 264 to 268: a snapshot with no checksum is not refused.
+## 2026-12-12 — ZIP and bundle reader checks
+
+- `packages/import/test/bundle.test.ts` checks that the ZIP reader refuses duplicate file names and that the bundle reader reports `pin-mismatch` for view and lesson snapshot references with missing or non-string checksums.
+- The bundle round-trip tests cover ordinary bundles and the writer filling omitted reference checksums from the matching sealed pins.
 
 ## 2026-11-22: the new app identifier
 
