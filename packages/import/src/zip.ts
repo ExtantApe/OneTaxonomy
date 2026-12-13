@@ -56,6 +56,8 @@ export async function readZip(bytes: Uint8Array, inflate: Inflate = platformInfl
     const name = decodeUtf8(bytes.subarray(p + 46, p + 46 + nameLen))
     p += 46 + nameLen + extraLen + commentLen
     if (name.endsWith('/')) continue
+    // Compare exact paths to preserve distinct names in case-sensitive archives.
+    if (files.has(name)) throw new ZipError(`${name} appears twice in the archive`)
     if (flags & 1) throw new ZipError(`${name} is encrypted`)
     if (view.getUint32(local, true) !== 0x04034b50) throw new ZipError(`Damaged local header for ${name}`)
     const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true)

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createView, indexDataset, sealSnapshot, sha256Bytes, type DatasetSnapshot } from '@extantape/onetaxonomy-core'
 
-import { BUNDLE_FORMAT_VERSION, crc32, isSafeBundlePath, readBundle, readZip, writeBundle, writeZip, type BundleLesson, type BundleProblem } from '../src'
+import { BUNDLE_FORMAT_VERSION, ZipError, crc32, isSafeBundlePath, readBundle, readZip, writeBundle, writeZip, type BundleLesson, type BundleProblem } from '../src'
 import { makeZip } from './zip-helper'
 
 const amniotes = JSON.parse(readFileSync(join(__dirname, '../../../fixtures/amniotes.json'), 'utf8')) as DatasetSnapshot
@@ -43,6 +43,14 @@ async function problems(b: Uint8Array): Promise<BundleProblem[]> {
   if (r.ok) throw new Error('expected the bundle to be refused')
   return r.problems
 }
+
+it('refuses a ZIP whose central directory lists a file twice', async () => {
+  const path = 'duplicate.txt'
+  const zip = writeZip([{ path, data: bytes('first') }, { path, data: bytes('second') }])
+  const result = readZip(zip)
+  await expect(result).rejects.toBeInstanceOf(ZipError)
+  await expect(result).rejects.toThrow(`${path} appears twice in the archive`)
+})
 
 describe('.onetaxonomy bundles', () => {
   it('round trip: the snapshot, view, lesson and media come back as written, with the manifest describing them', async () => {
@@ -91,6 +99,20 @@ describe('.onetaxonomy bundles', () => {
     expect(r.bundle.snapshots).toEqual([])
     expect(r.bundle.manifest.snapshots).toEqual([{ id: 'fixture-amniotes', version: '1', checksum: sealed.checksum }])
     expect(r.bundle.views).toEqual([view])
+  })
+
+  it('writes snapshot checksums for view and lesson references that omit them', async () => {
+    const snapshot = { id: sealed.id, version: sealed.version }
+    const b = writeBundle({
+      ...base,
+      snapshots: [{ snapshot: amniotes, embed: true }],
+      views: [{ ...view, snapshot }],
+      lessons: [{ ...lesson, snapshot }],
+    })
+    const r = await readBundle(b)
+    if (!r.ok) throw new Error(r.problems.map((p) => p.message).join('\n'))
+    expect(r.bundle.views).toEqual([view])
+    expect(r.bundle.lessons).toEqual([lesson])
   })
 
   it('refuses to write a view or lesson made with a snapshot the bundle doesn’t pin, or an unsafe media path', () => {
@@ -178,10 +200,19 @@ describe('.onetaxonomy bundles', () => {
     })
     it('a view made with a snapshot the manifest doesn’t pin', async () => {
       const b = await tamper(full(), (f) => {
-        editJson(f, 'views/main.view.json', (v) => (v.snapshot = { id: 'fixture-amniotes', version: '0' }))
+        editJson(f, 'views/main.view.json', (v) => (v.snapshot = { ...view.snapshot, version: '0' }))
         relist(f, 'views/main.view.json')
       })
       expect(await problems(b)).toMatchObject([{ code: 'unpinned', path: 'views/main.view.json' }])
+    })
+    it.each(['views/main.view.json', 'lessons/turtles.lesson.json'])('refuses %s with no string snapshot checksum', async (path) => {
+      for (const checksum of [undefined, 123]) {
+        const b = await tamper(full(), (f) => {
+          editJson(f, path, (v) => (v.snapshot = { id: sealed.id, version: sealed.version, checksum }))
+          relist(f, path)
+        })
+        expect(await problems(b)).toMatchObject([{ code: 'pin-mismatch', path, message: expect.stringContaining('reference carries no checksum') }])
+      }
     })
     it('a path that climbs out of its folder', async () => {
       const b = await tamper(full(), (f) =>

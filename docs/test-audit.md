@@ -2,6 +2,11 @@
 
 Each audit lists what this repo promises, the tests that prove it, and the gaps: those closed in the same pass and those left, with why. Audits run after each feature or fix, and at least every 14 days while the repo has commits. Newest first.
 
+## 2026-12-12 — ZIP and bundle reader checks
+
+- `packages/import/test/bundle.test.ts` checks that the ZIP reader refuses duplicate file names and that the bundle reader reports `pin-mismatch` for view and lesson snapshot references with missing or non-string checksums.
+- The bundle round-trip tests cover ordinary bundles and the writer filling omitted reference checksums from the matching sealed pins.
+
 ## 2026-11-22: the new app identifier
 
 - Promises: the Mac app's identifier is `com.extantape.onetaxonomy`, and the changelog says plainly that settings and permissions reset once while files are untouched.

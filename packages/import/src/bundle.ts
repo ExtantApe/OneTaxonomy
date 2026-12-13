@@ -86,8 +86,9 @@ export type WriteBundleInput = {
 }
 
 /**
- * Builds a bundle's bytes. Every view and lesson must pin one of the snapshots (id and version), or this throws
- * before building anything, so a bundle that writes is one that reads. JSON is pretty-printed with sorted keys.
+ * Builds a bundle's bytes. Every view and lesson must reference one of the snapshots by id and version.
+ * The writer fills in omitted checksums from that pin and refuses checksums that disagree with it.
+ * JSON is pretty-printed with sorted keys.
  */
 export function writeBundle(input: WriteBundleInput): Uint8Array {
   if (!input.snapshots.length) throw new Error('A bundle pins at least one snapshot')
@@ -111,16 +112,19 @@ export function writeBundle(input: WriteBundleInput): Uint8Array {
     }
     pins.push(pin)
   }
-  const pinned = (what: string, ref: { id: Id; version: string }) => {
-    if (!pins.some((p) => samePin(p, ref))) throw new Error(`${what} was made with ${ref.id} ${ref.version}, which this bundle doesn't pin`)
+  const pinned = (what: string, ref: { id: Id; version: string; checksum?: string }) => {
+    const pin = pins.find((p) => samePin(p, ref))
+    if (!pin) throw new Error(`${what} was made with ${ref.id} ${ref.version}, which this bundle doesn't pin`)
+    if (ref.checksum !== undefined && ref.checksum !== pin.checksum) throw new Error(`${what} was made with a different ${pin.id} ${pin.version} than the one pinned (the checksums differ)`)
+    return { ...ref, checksum: pin.checksum }
   }
   for (const v of input.views ?? []) {
-    pinned(`View “${v.title}”`, v.snapshot)
-    entries.push({ path: unique('views/', fileSlug(v.id), '.view.json'), data: encodeUtf8(pretty(v)), role: 'view' })
+    const snapshot = pinned(`View “${v.title}”`, v.snapshot)
+    entries.push({ path: unique('views/', fileSlug(v.id), '.view.json'), data: encodeUtf8(pretty({ ...v, snapshot })), role: 'view' })
   }
   for (const l of input.lessons ?? []) {
-    pinned(`Lesson “${l.title}”`, l.snapshot)
-    entries.push({ path: unique('lessons/', fileSlug(l.id), '.lesson.json'), data: encodeUtf8(pretty(l)), role: 'lesson' })
+    const snapshot = pinned(`Lesson “${l.title}”`, l.snapshot)
+    entries.push({ path: unique('lessons/', fileSlug(l.id), '.lesson.json'), data: encodeUtf8(pretty({ ...l, snapshot })), role: 'lesson' })
   }
   for (const m of input.media ?? []) {
     if (!isSafeBundlePath(m.path, 'media') || used.has(m.path)) throw new Error(`${m.path} is not a usable media path (it must be media/<name>, once)`)
@@ -264,8 +268,9 @@ export async function readBundle(bytes: Uint8Array, { inflate }: { inflate?: Inf
   const pinnedRef = (path: string, ref: unknown) => {
     const r = isObject(ref) ? ref : {}
     const pin = manifest.snapshots.find((p) => p.id === r.id && p.version === r.version)
-    if (!pin) problems.push({ code: 'unpinned', path, message: `${path} was made with ${String(r.id)} ${String(r.version)}, which the manifest doesn’t pin.` })
-    else if (r.checksum !== undefined && r.checksum !== pin.checksum) problems.push({ code: 'pin-mismatch', path, message: `${path} was made with a different ${pin.id} ${pin.version} than the one pinned (the checksums differ).` })
+    if (!isString(r.checksum)) problems.push({ code: 'pin-mismatch', path, message: `${path} snapshot reference carries no checksum.` })
+    else if (!pin) problems.push({ code: 'unpinned', path, message: `${path} was made with ${String(r.id)} ${String(r.version)}, which the manifest doesn’t pin.` })
+    else if (r.checksum !== pin.checksum) problems.push({ code: 'pin-mismatch', path, message: `${path} was made with a different ${pin.id} ${pin.version} than the one pinned (the checksums differ).` })
     else return true
     return false
   }
