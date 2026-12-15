@@ -3,7 +3,6 @@
 ## Unreleased
 
 - **License: AGPL 3.0 only.** Every package and the Mac app moves from PolyForm Noncommercial 1.0.0 to AGPL-3.0-only: `LICENSE`, a new `NOTICE`, the `license` fields, `CITATION.cff` and the README license sections, each with a plain-English summary. Versions already published keep their licenses. Host action: none to keep running it; a site that runs a changed copy must offer its users that changed source. Tested: the leak check; no code changed.
-- **OneTaxonomy for Windows (not released yet):** the Desktop app workflow now also builds an unsigned 64-bit Windows installer (NSIS, installs per user) on each `desktop-v*` tag and adds it to the same GitHub release as the Mac app, which is now named "for Mac and Windows". `tauri.windows.conf.json` switches the Windows bundle to NSIS, adds the `.ico` icon and puts `LICENSE` (AGPL-3.0-only) and `NOTICE` inside the app as `LICENSE.txt` and `NOTICE.txt`. The Windows job waits for the Mac job so the two never race to create the release. A pull request that changes the workflow or `apps/studio/src-tauri/` now builds the Windows installer once, with no secrets, and publishes nothing. The README says how to get past SmartScreen. Tested: the workflow and config parse; the pull request's Windows build. Not tested: a tagged release, and a person installing and using the app on Windows.
 
 - Docs: the phase plan, backlog and limitations page now match the code (no code changed). The phase plan marks the Mac app built (0.2.0, not notarized, updates switched off), the Payload plugin built in parts 1 to 5 and on npm as `0.1.0-alpha.4`, and the canvas renderer and benchmarks built, with what is still unmeasured. The backlog says the updater code is present but off until a signing key exists, calls ADR 0011 accepted, and ticks the two M7 plugin lines for what is built, with the open admin views on their own line. Tested: each claim checked by reading the code, the ADR and the other docs; the leak check. Not tested: docs only, so no test suite, build or app was run.
 
@@ -17,6 +16,12 @@
 - Five-tool OneOrigin palette, 2026-11-15 (D206, K656). The brand copy is relocked at OnePhylogeny 37453b0, which adds OneFamily as the fifth tool color and keeps every text color at 4.5:1 or better on white. Tested: the OneOrigin check and the full test suite. Not tested: the app screens by eye.
 
 - **New Mac app identifier:** the desktop app's identifier is now `com.extantape.onetaxonomy`. macOS treats it as a new app, so the first launch after updating starts with default settings and asks again for any permissions it needs. This happens once. Your files are untouched. The shared OneOrigin guidelines now say every tool's identifier is `com.extantape.<tool>`.
+
+## Mac and Windows app 0.3.0 (2026-12-15)
+
+The first release with a Windows installer, and the first app release under AGPL-3.0-only (see the license entry under Unreleased). Not a security release. Not notarized on Mac, not code-signed on Windows.
+
+- **OneTaxonomy for Windows:** the Desktop app workflow now also builds an unsigned 64-bit Windows installer (NSIS, installs per user) on each `desktop-v*` tag and adds it to the same GitHub release as the Mac app, which is now named "for Mac and Windows". `tauri.windows.conf.json` switches the Windows bundle to NSIS, adds the `.ico` icon and puts `LICENSE` (AGPL-3.0-only) and `NOTICE` inside the app as `LICENSE.txt` and `NOTICE.txt`. The Windows job waits for the Mac job so the two never race to create the release. A pull request that changes the workflow or `apps/studio/src-tauri/` now builds the Windows installer once, with no secrets, and publishes nothing. The README says how to get past SmartScreen. Tested: the workflow and config parse; the pull request's Windows build. Not tested: a tagged release, and a person installing and using the app on Windows.
 
 ## 0.1.0-alpha.4
 
