@@ -23,4 +23,17 @@ worksheetMarkdown(deck, 'w1', data, { answers: true }) // printable, with the co
 - **Pinned data**: a deck records the snapshot id, version and checksum; opening it over another snapshot warns, and answers are recomputed from what is loaded.
 - **Players**: `LessonPlayer` in `@extantape/onetaxonomy-react` presents (locked drawing), explores (full explorer from the current step) and authors (studio: scenes from the current view, annotations).
 
-PolyForm Noncommercial 1.0.0.
+## License
+
+AGPL 3.0 only (AGPL-3.0-only). Copyright (C) 2026 EXTANT APE. See [LICENSE](LICENSE) and [NOTICE](../../NOTICE). This is an open source license.
+
+### What this means for you
+
+A plain summary, not the license itself. The LICENSE file is what counts.
+
+- **Researchers, keepers, students and hobbyists:** use it for anything, free. Changes you keep to yourself stay yours.
+- **If you share or sell a copy, changed or not:** give everyone who gets it the full source code under AGPL 3.0, and keep the copyright and license notices.
+- **If you run a changed copy that people use over a network,** such as a website, a Payload site or an app that talks to your server: offer those people the source of your changed version under AGPL 3.0. Running it unchanged needs nothing extra.
+- **If you build it into a larger program and share or host that:** the larger program generally has to be AGPL 3.0 too.
+- **Businesses:** you can use it on these terms, commercial use included. To keep your changes private, ask EXTANT APE about a separate license.
+- **Earlier releases:** versions published under PolyForm Noncommercial 1.0.0, and the oldest ones under MIT, stay under those licenses.

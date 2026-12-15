@@ -60,7 +60,7 @@ jobs:
 
             The app can't update itself yet. To update, download the newest .dmg or installer from this repository's Releases page.
 
-            Early alpha. A person hasn't yet worked through this build in the Mac or Windows app; only its automated tests have run. See CHANGELOG.md for what changed. Source-available under the PolyForm Noncommercial License 1.0.0; LICENSE is inside the app.
+            Early alpha. A person hasn't yet worked through this build in the Mac or Windows app; only its automated tests have run. See CHANGELOG.md for what changed. Licensed under AGPL-3.0-only; LICENSE and NOTICE are inside the app.
           releaseDraft: false
           prerelease: false
           args: --target universal-apple-darwin
@@ -68,7 +68,7 @@ jobs:
 
   # The Windows installer (NSIS, x64, per-user), added to the release the mac job made. It waits for the mac job so the
   # two never race to create the release; if the Mac build fails, rerun both. tauri.windows.conf.json switches the
-  # bundle to NSIS and puts LICENSE inside the app.
+  # bundle to NSIS and puts LICENSE and NOTICE inside the app.
   windows:
     if: github.event_name != 'pull_request'
     needs: mac
@@ -125,4 +125,4 @@ jobs:
       # The files the app must carry, as the build copied them beside the program.
       - name: Check the bundled files
         working-directory: apps/studio/src-tauri/target/release
-        run: test -s "LICENSE.txt" && ls -l LICENSE.txt
+        run: test -s "LICENSE.txt" && test -s "NOTICE.txt" && ls -l LICENSE.txt NOTICE.txt
