@@ -122,3 +122,7 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         with:
           projectPath: apps/studio
+      # The files the app must carry, as the build copied them beside the program.
+      - name: Check the bundled files
+        working-directory: apps/studio/src-tauri/target/release
+        run: test -s "LICENSE.txt" && ls -l LICENSE.txt
