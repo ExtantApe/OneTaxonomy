@@ -18,7 +18,7 @@
   "bugs": {
     "url": "https://github.com/ExtantApe/OneTaxonomy/issues"
   },
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ExtantApe/OneTaxonomy.git",
