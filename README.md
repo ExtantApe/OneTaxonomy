@@ -1,10 +1,10 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="brand/oneorigin/marks/onetaxonomy-dark.svg"><img src="brand/oneorigin/marks/onetaxonomy-light.svg" alt="" width="96" height="96"></picture>
-
 # OneTaxonomy
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="brand/oneorigin/marks/onetaxonomy-dark.svg"><img src="brand/oneorigin/marks/onetaxonomy-light.svg" alt="" width="96" height="96"></picture>
 
 A source-available framework for importing, curating, browsing and publishing **scientifically faithful** taxonomic classifications and phylogenetic trees: for developers, and for teachers, museums, researchers and animal keepers who don't write code.
 
-Part of the [OneOrigin suite](https://github.com/ExtantApe/OnePhylogeny/blob/main/docs/oneorigin/README.md): four independent tools, with no subscriptions, that work alone or together. OneTaxonomy is the widest view, followed by [OneLineage](https://github.com/ExtantApe/OneLineage) (coming soon), [OnePhylogeny](https://github.com/ExtantApe/OnePhylogeny) and [OnePedigree](https://github.com/ExtantApe/OnePedigree).
+Part of the [OneOrigin suite](https://github.com/ExtantApe/OnePhylogeny/blob/main/docs/oneorigin/README.md): four independent tools, with no subscriptions, that work alone or together. OneTaxonomy is the widest view, followed by [OneLineage](https://github.com/ExtantApe/OneLineage) (not built yet), [OnePhylogeny](https://github.com/ExtantApe/OnePhylogeny) and [OnePedigree](https://github.com/ExtantApe/OnePedigree).
 
 > **Status: early alpha.** The five `onetaxonomy-*` packages and the Payload plugin are on npm as `0.1.0-alpha.4`, and the Mac app is 0.2.0 on GitHub Releases. 633 automated tests pass: 249 in the Payload plugin, 132 in the React views, 111 in core, 68 in the Mac app, 63 in the importers and the rest in layout and lessons. The NEXUS and phyloXML readers are tested on hand-written files, not on exports from MrBayes, BEAST or other programs. The plugin has run in the example site on one machine, never on a deployed site or on Postgres. No screen reader has been tried. The Mac app isn't notarized and can't update itself yet. See [limitations](docs/architecture/limitations.md) and [the phase plan](docs/architecture/phase-plan.md).
 
@@ -31,14 +31,32 @@ The full rules are in [scientific invariants](docs/architecture/scientific-invar
 | [`apps/studio`](apps/studio) | OneTaxonomy for Mac (Tauri 2): open checklists, Darwin Core Archives, Newick, NEXUS and phyloXML trees and snapshots; browse them; collapse weak branches, add a tree to an open checklist and link its tips to taxa (proposed by exact name, confirmed by you), compare two trees, and reroot or midpoint-root as a new tree; save views and sealed snapshots (never over the file that was opened), and save and open `.onetaxonomy` bundles (a documented ZIP with a manifest and checksums) | 0.2.0 on GitHub Releases. Not notarized, and it can't update itself yet |
 | [`apps/payload-example`](apps/payload-example) | A small Payload and Next.js site that uses the plugin: two roles, public pages that draw published views on the server, and proposals that record people by id, with a public handle shown beside it. Runs on your machine with a throwaway in-memory database | An example. Checked over HTTP by its smoke test; nobody has clicked through its admin yet |
 
-## Try it
+## Install
+
+You need Node 22 or later. To use the library in your own project:
+
+```bash
+npm install @extantape/onetaxonomy-core
+```
+
+The other packages in the table install the same way. To work from a clone of this repository, use pnpm:
 
 ```bash
 pnpm install
 pnpm build
-pnpm test
+```
+
+The Mac and Windows apps are under [Install the app](#install-the-app) below.
+
+## Use it
+
+From a clone, after `pnpm build`, this runs the examples in `examples/`:
+
+```bash
 pnpm --filter @extantape/onetaxonomy-examples start
 ```
+
+In your own code, ask whether a taxon is a clade, using a snapshot you have imported:
 
 ```js
 import { assessTaxon, indexDataset } from '@extantape/onetaxonomy-core'
@@ -62,6 +80,14 @@ const { snapshot, coverage } = selectiveImport(full, {
 // snapshot: chosen taxa + ancestor paths only; coverage: what was left out, per root
 ```
 
+## Test it
+
+```bash
+pnpm build && pnpm typecheck && pnpm test
+```
+
+A pass is every step exiting 0 with no failing test. This is the order CI runs them in. CI then runs the example site's smoke test, `pnpm --filter @extantape/onetaxonomy-payload-example smoke`, which starts the site on a throwaway in-memory database and checks it over HTTP. CI also runs a leak check, `bash scripts/leak-check.sh`.
+
 ## Install the app
 
 ### Mac
@@ -84,6 +110,10 @@ Download the latest `x64-setup.exe` from the same [Releases](https://github.com/
 ## Citing
 
 If OneTaxonomy helps your research, cite it from `CITATION.cff`. GitHub's **Cite this repository** button reads the same file. There's no DOI yet.
+
+## Contributing
+
+Work on a branch and open a pull request. CI must pass before it can merge. The project that owns this repo reviews and merges every pull request. Code from outside contributors comes by pull request too. Update this README in the same pull request when a change makes it wrong. Studio standards are at [github.com/ExtantApe/standards](https://github.com/ExtantApe/standards).
 
 ## License
 
