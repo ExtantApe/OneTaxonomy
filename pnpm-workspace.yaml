@@ -5,3 +5,10 @@ packages:
 allowBuilds:
   esbuild: true
   mongodb-memory-server: true
+overrides:
+  mongoose: '>=8.24.10 <9'
+  'mongodb@<7': '>=6.22.0 <7'
+  'mongodb@>=7': '>=7.9.0 <8'
+  ws: '>=8.23.0 <9'
+  dompurify: '>=3.5.0 <4'
+  esbuild: '>=0.28.1 <0.29'
