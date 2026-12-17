@@ -1,0 +1,5 @@
+{
+  "products": [
+    { "name": "desktop", "version": { "kind": "json", "file": "apps/studio/src-tauri/tauri.conf.json" }, "tagFormat": "desktop-v{version}" }
+  ]
+}
