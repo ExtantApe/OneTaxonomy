@@ -3,7 +3,7 @@
 The scientific core of OneTaxonomy: taxon concepts, names, classifications and phylogenetic hypotheses, with validation, bounded traversal, MRCA and **tri-state monophyly**. No dependencies; no DOM, Node, React, CMS or database. It runs in browsers, Node, workers and desktop webviews.
 
 ```js
-import { assessTaxon, findMRCA, indexDataset, isMonophyletic, sealSnapshot, validateDataset } from '@extantape/onetaxonomy-core'
+import { assessTaxon, findMRCA, indexDataset, isMonophyletic, relateTaxa, sealSnapshot, validateDataset } from '@extantape/onetaxonomy-core'
 
 const problems = validateDataset(snapshot)          // diagnostics; nothing is repaired silently
 const sealed = sealSnapshot(snapshot)               // checksummed and frozen
@@ -18,8 +18,14 @@ assessTaxon(data.classification('traditional'), 'c:reptilia', tree)
 // { status: 'not-monophyletic', missing: ['t-aves'], … }
 assessTaxon(data.classification('traditional'), 'c:reptilia', null)
 // { status: 'indeterminate', reason: 'classification-only' }
+
+// Two taxa, by concept id or name (synonyms count): every classification and every hypothesis answers on its own.
+relateTaxa(data, { name: 'Crocodylia' }, { name: 'Aves' })
+// { status: 'resolved', classifications: [{ result: { status: 'none', reason: 'different-roots' }, … }],
+//   phylogenies: [{ result: { status: 'found', node: 'archosauria', … }, node: { tips: 2 } }, …], differences: […] }
 ```
 
+- **Relating two taxa** (`relateTaxa`, `findLCA`): a classification gives its lowest shared group with the rank its source states (or says none is stated), a phylogeny gives its most recent common ancestor with support and the tips below it. They are never merged or ranked; `differences` says where a mapped ancestor node is or isn't the shared group. Unknown and ambiguous names, unmapped taxa and unrooted trees are reported, never guessed.
 - **Results are relative to one hypothesis** (`{ id, version }`) and carry caveats (`partial-sampling`, `unmapped-members`, …).
 - **Unrooted trees** give no MRCA or clade claims; **forests** get no invented common ancestor; **polytomies** are unresolved (`indeterminate`) unless you pass `{ polytomies: 'hard' }`.
 - **Traversal** (`getChildren`, `getAncestors`, `getLineage`, `getDescendants`) is iterative and accepts `maxDepth` / `limit`, returning `truncated` when cut.

@@ -81,6 +81,7 @@ describe('tenant scope', () => {
       ['/:id/ancestors', { phylogeny: 'archelosauria', node: 't-aves' }],
       ['/:id/descendants', { phylogeny: 'archelosauria', node: 'sauria' }],
       ['/:id/mrca', { phylogeny: 'archelosauria', nodes: 't-aves,t-crocodylia' }],
+      ['/:id/relate', { a: 'c:aves', b: 'c:crocodylia' }],
     ]
     for (const [path, q] of calls) {
       expect((await callEndpoint(payload, SNAPSHOTS, path, String(snapA), q, readerA)).status).toBe(200)

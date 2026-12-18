@@ -30,7 +30,7 @@ describe('the plugin', () => {
     const slugs = payload.config.collections.map((c) => c.slug).filter((s) => !s.startsWith('payload-'))
     expect(slugs.sort()).toEqual(['taxonomy-snapshots', 'taxonomy-views', 'users'])
     const paths = (slug: string) => (payload.collections[slug as never]!.config.endpoints as { path: string }[]).map((e) => e.path)
-    expect(paths(SNAPSHOTS).slice(0, 6)).toEqual(['/:id/search', '/:id/ancestors', '/:id/descendants', '/:id/mrca', '/:id/coverage', '/:id/export'])
+    expect(paths(SNAPSHOTS).slice(0, 7)).toEqual(['/:id/search', '/:id/ancestors', '/:id/descendants', '/:id/mrca', '/:id/relate', '/:id/coverage', '/:id/export'])
     expect(paths('taxonomy-views').slice(0, 2)).toEqual(['/:id/projection', '/:id/export'])
   })
 

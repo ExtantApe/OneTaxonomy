@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **How two taxa are related.** Core gains `findLCA` (the lowest shared group of concepts in one classification) and `relateTaxa`, which takes two concept ids or names (synonyms count) and answers per classification (shared group, with the rank as its source states it, or a note that none is stated) and per phylogeny (most recent common ancestor, its support, the tips below it and whether it is a polytomy), side by side. The answers are never merged or ranked; `differences` says where a hypothesis's ancestor node is mapped to the same group or another one. Unknown and ambiguous names, unmapped taxa, unrooted trees and taxa under different roots are reported, never guessed. The Payload plugin serves it at `GET …/:id/relate` (`relateOf`), with the same access as the other read endpoints. New example `examples/relate-two-taxa.mjs`. Tested: new core tests with made-up taxa (synonym, ambiguous name, disagreement, polytomy, unrooted, unmapped, no shared root), endpoint tests including access and tenants, the full core and plugin suites. Host action: none.
+
 - **Mac and Windows app: Tauri 2.13 (security alert).** The app moves from Tauri 2.12.5 to 2.13.1 with its plugins, which brings GTK 0.19 and clears the glib alert in the Linux build path. No app code changed. Tested: cargo check on Linux, the app's unit tests and typecheck. Not tested: a person using the built app; do that before the next app release. Host action: none.
 
 - **vite patched (security alert).** A pnpm override moves vite from 7.3.7 to 7.3.8. It is a build tool only and doesn't ship in the packages. Host action: none.

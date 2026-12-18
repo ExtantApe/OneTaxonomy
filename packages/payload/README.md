@@ -19,6 +19,7 @@ OneTaxonomy for Payload: sealed taxonomy snapshots, views pinned to them, import
   | `GET …/:id/ancestors` | `classification` or `phylogeny`, `node`, `limit`, `maxDepth` | Ancestors, nearest first, with labels. |
   | `GET …/:id/descendants` | the same | Descendants, breadth first. |
   | `GET …/:id/mrca` | `phylogeny`, `nodes` (comma-separated) | Core's `findMRCA`: found, indeterminate (unrooted) or none (different trees), naming the hypothesis. |
+  | `GET …/:id/relate` | `a` and `b` (concept ids) or `aName` and `bName` (names) | Core's `relateTaxa`: the lowest shared group in each classification and the most recent common ancestor in each phylogeny, side by side, never merged or ranked. Unknown and ambiguous names are reported. |
   | `GET …/:id/coverage` | `classification`, `phylogeny`, `groups`, `included` (comma-separated), `omittedLimit` | Core's `getCoverageReport`: per group, how many concepts are included and omitted, the omitted branches, and how many a hypothesis maps. Without `included`, every concept in the classification counts. Taxa known to science are never estimated: always `not-stated`. |
   | `GET …/:id/export` | | The sealed snapshot exactly as stored, as a JSON download, after its checksum is checked. |
   | `GET /api/taxonomy-views/:id/projection` | `limit` | Core's `projectView` (the nodes to draw, in order, with counts of what isn't drawn) and `describeView`'s disclosure. |
@@ -92,7 +93,7 @@ const job = await payload.create({
 
 `createdAt` is required because it is part of the checksum: with it fixed, the same file gives the same snapshot. Settings that can't make a snapshot are refused when the job is made. A job's input and results can't be edited afterwards; make a new job. `POST /api/taxonomy-imports/:id/run` or `runImport(req, id)` runs a job again: a finished one is left as it is, a failed one is tried again, and one still marked running is refused (409) until `imports.staleAfterMinutes` (default 15) have passed. If another run starts the job first, this one is refused (409) and changes nothing. Server code without a user runs jobs with `runImport(req, id, { overrideAccess: true })`. Set `imports.runOnCreate: false` to run jobs from your own queue instead.
 
-Host pages can call `searchNames`, `ancestorsOf`, `descendantsOf`, `mrcaOf`, `coverageOf`, `exportSnapshot`, `projectedView` and `exportView` with a request (from `createLocalReq`). They apply the same access and return `{ ok, body }` or `{ ok: false, status, error }`.
+Host pages can call `searchNames`, `ancestorsOf`, `descendantsOf`, `mrcaOf`, `relateOf`, `coverageOf`, `exportSnapshot`, `projectedView` and `exportView` with a request (from `createLocalReq`). They apply the same access and return `{ ok, body }` or `{ ok: false, status, error }`.
 
 ## Reading a snapshot's content
 

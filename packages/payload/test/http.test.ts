@@ -158,6 +158,7 @@ describe('over HTTP: the read endpoints', () => {
       [`/${SNAPSHOTS}/${snapA}/ancestors?phylogeny=archelosauria&node=t-aves`, (b) => expect(b.items.map((i: Doc) => i.id)).toEqual(['archosauria', 'archelosauria', 'sauria', 'amniota'])],
       [`/${SNAPSHOTS}/${snapA}/descendants?phylogeny=archelosauria&node=sauria`, (b) => expect(b.items.map((i: Doc) => i.id)).toContain('t-testudines')],
       [`/${SNAPSHOTS}/${snapA}/mrca?phylogeny=archelosauria&nodes=t-aves,t-crocodylia`, (b) => expect(b.result).toMatchObject({ status: 'found' })],
+      [`/${SNAPSHOTS}/${snapA}/relate?a=c:crocodylia&bName=Aves`, (b) => expect(b.relation).toMatchObject({ status: 'resolved' })],
       [`/${SNAPSHOTS}/${snapA}/coverage?classification=traditional`, (b) => expect(b.snapshot).toMatchObject({ id: 'fixture-amniotes' })],
       [`/${VIEWS}/${viewPublished}/projection`, (b) => expect(b.source).toMatchObject({ id: 'fixture-amniotes', withdrawn: false })],
       [`/${VIEWS}/${viewPublished}/export`, (b) => expect(b.view).toMatchObject({ id: 'v-turtles' })],

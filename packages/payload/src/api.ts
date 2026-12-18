@@ -12,7 +12,9 @@ import {
   type MrcaResult,
   type NameStatus,
   type PhylogenyIndex,
+  type Relation,
   type TreeIndex,
+  relateTaxa,
 } from '@extantape/onetaxonomy-core'
 import type { Endpoint, PayloadRequest } from 'payload'
 
@@ -248,6 +250,28 @@ export async function mrcaOf(req: PayloadRequest, id: string, q: MrcaQuery & { c
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Relate
+
+export type RelateQuery = { a?: string; b?: string; aName?: string; bName?: string }
+
+/**
+ * How two taxa are related, as core's `relateTaxa` answers it: the lowest shared group in each classification and the
+ * most recent common ancestor in each phylogeny, side by side and never merged. Give each taxon as a concept id (`a`,
+ * `b`) or a name (`aName`, `bName`); an unknown or ambiguous name comes back as such.
+ */
+export async function relateOf(req: PayloadRequest, id: string, q: RelateQuery) {
+  return guarded(req, id, ({ ref, index }, opts): ApiResult<{ snapshot: SnapshotRef; relation: Relation }> => {
+    const pick = (idv?: string, name?: string) => (idv?.trim() ? idv.trim() : name?.trim() ? { name: name.trim() } : null)
+    const a = pick(q.a, q.aName)
+    const b = pick(q.b, q.bName)
+    if (!a || !b) return bad('Give two taxa: a and b as concept ids, or aName and bName as names.')
+    const hierarchies = index.snapshot.classifications.length + index.snapshot.phylogenies.length
+    if (hierarchies > opts.limits.maxResults) return bad(`This snapshot has ${hierarchies} hierarchies, more than ${opts.limits.maxResults}.`)
+    return { ok: true, body: { snapshot: ref, relation: relateTaxa(index, a, b) } }
+  })
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Coverage
 
 export type CoverageQuery = { classification?: string; phylogeny?: string; included?: string | string[]; groups?: string | string[]; omittedLimit?: number | string }
@@ -336,7 +360,7 @@ export const params = (req: PayloadRequest) => new URL(req.url ?? '', 'http://lo
 export const routeId = (req: PayloadRequest) => String(req.routeParams?.id ?? '')
 export const get = (p: URLSearchParams, k: string) => p.get(k) ?? undefined
 
-/** `GET /api/<snapshots>/:id/search`, `/ancestors`, `/descendants`, `/mrca`, `/coverage` and `/export`, each read as the requester. */
+/** `GET /api/<snapshots>/:id/search`, `/ancestors`, `/descendants`, `/mrca`, `/relate`, `/coverage` and `/export`, each read as the requester. */
 export function snapshotEndpoints(): Endpoint[] {
   return [
     { path: '/:id/search', method: 'get', handler: async (req) => { const p = params(req); return respond(await searchNames(req, routeId(req), { q: get(p, 'q'), limit: get(p, 'limit'), locale: get(p, 'locale') })) } },
@@ -349,6 +373,7 @@ export function snapshotEndpoints(): Endpoint[] {
       },
     })),
     { path: '/:id/mrca', method: 'get', handler: async (req) => { const p = params(req); return respond(await mrcaOf(req, routeId(req), { phylogeny: get(p, 'phylogeny'), classification: get(p, 'classification'), nodes: get(p, 'nodes') })) } },
+    { path: '/:id/relate', method: 'get', handler: async (req) => { const p = params(req); return respond(await relateOf(req, routeId(req), { a: get(p, 'a'), b: get(p, 'b'), aName: get(p, 'aName'), bName: get(p, 'bName') })) } },
     {
       path: '/:id/coverage',
       method: 'get',
