@@ -165,12 +165,36 @@ describe('MRCA', () => {
   })
 })
 
+describe('relate', () => {
+  it('shows each classification and each hypothesis side by side, by concept id or by name', async () => {
+    const res = await call('/:id/relate', 'amniotes', { a: 'c:crocodylia', b: 'c:aves' })
+    expect(res.status).toBe(200)
+    const r = res.body.relation
+    expect(r.status).toBe('resolved')
+    expect(r.classifications.map((c: { classification: { id: string } }) => c.classification.id)).toEqual(['traditional'])
+    expect(r.phylogenies.map((p: { phylogeny: { id: string }; result: { node?: string } }) => [p.phylogeny.id, p.result.node])).toEqual([
+      ['archelosauria', 'archosauria'],
+      ['anapsid-turtles', 'archosauria'],
+    ])
+    const byName = await call('/:id/relate', 'amniotes', { aName: 'crocodylia', bName: 'AVES' })
+    expect(byName.body.relation.taxa).toMatchObject([{ status: 'resolved', concept: 'c:crocodylia' }, { status: 'resolved', concept: 'c:aves' }])
+    const unknown = await call('/:id/relate', 'amniotes', { aName: 'Nota name', b: 'c:aves' })
+    expect(unknown.body.relation).toMatchObject({ status: 'unresolved', taxa: [{ status: 'unknown', given: 'Nota name' }, { status: 'resolved', concept: 'c:aves' }] })
+  })
+
+  it('needs two taxa (400)', async () => {
+    expect((await call('/:id/relate', 'amniotes', { a: 'c:aves' })).status).toBe(400)
+    expect((await call('/:id/relate', 'amniotes', { a: ' ', bName: '' })).status).toBe(400)
+  })
+})
+
 describe('access', () => {
   const endpoints: [string, Record<string, string>][] = [
     ['/:id/search', { q: 'alphus' }],
     ['/:id/ancestors', { classification: 'fx:checklist', node: 'fx:5' }],
     ['/:id/descendants', { classification: 'fx:checklist', node: 'fx:1' }],
     ['/:id/mrca', { phylogeny: 'x', nodes: 'a' }],
+    ['/:id/relate', { a: 'fx:5', b: 'fx:1' }],
   ]
 
   it('answers 404 for a staged snapshot to readers on every endpoint, exactly as for one that does not exist', async () => {
