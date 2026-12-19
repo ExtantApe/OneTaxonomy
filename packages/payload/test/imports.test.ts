@@ -292,7 +292,8 @@ describe('claiming a job', () => {
     expect(results.filter((r) => r.ok)).toEqual([expect.objectContaining({ body: expect.objectContaining({ status: 'done' }) })])
     const refused = results.filter((r) => !r.ok)
     expect(refused).toHaveLength(2)
-    for (const r of refused) expect(r).toMatchObject({ status: 409, error: expect.stringMatching(/Another run started this job/) })
+    // A run that read the job after the winner claimed it is told it is running; one that read it before is told another run started it.
+    for (const r of refused) expect(r).toMatchObject({ status: 409, error: expect.stringMatching(/Another run started this job|has been running since/) })
     const after = (await payload.findByID({ collection: IMPORTS as never, id: job.id, depth: 0 })) as Job
     expect(after).toMatchObject({ status: 'done', attempts: 1 })
     expect(attemptLines(after)).toHaveLength(1)

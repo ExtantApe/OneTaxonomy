@@ -38,3 +38,39 @@ jobs:
       # The source is OnePhylogeny's docs/oneorigin/; the check warns, without failing, when it has moved ahead of the copy.
       - name: OneOrigin brand check
         run: node scripts/oneorigin.mjs check
+  # The lockfile holds the highest Payload the plugin supports, and the job above tests that one. This job installs the
+  # lowest one at CI time and runs the plugin's typecheck and tests against it, so the bottom of the peer range
+  # (`payload` and `@payloadcms/ui` `^3.80.0`) is tested too. It changes the install, not the lockfile on the branch.
+  test-lowest-payload:
+    name: test (lowest supported Payload)
+    # Draft pull requests are skipped; marking one ready runs it.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Keep this the bottom of the peer range in packages/payload/package.json.
+      PAYLOAD_VERSION: 3.80.0
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Packages test against each other's built output.
+      - run: pnpm build
+      - name: Install the lowest supported Payload
+        run: |
+          pnpm --filter @extantape/payload-plugin-onetaxonomy add --save-dev --save-exact \
+            "payload@${PAYLOAD_VERSION}" "@payloadcms/ui@${PAYLOAD_VERSION}" \
+            "@payloadcms/db-mongodb@${PAYLOAD_VERSION}" "@payloadcms/graphql@${PAYLOAD_VERSION}"
+      - name: Confirm the installed versions
+        run: |
+          for p in payload @payloadcms/ui @payloadcms/db-mongodb @payloadcms/graphql; do
+            v=$(node -p "require('./packages/payload/node_modules/$p/package.json').version")
+            echo "$p $v"
+            test "$v" = "$PAYLOAD_VERSION"
+          done
+      - run: pnpm --filter @extantape/payload-plugin-onetaxonomy typecheck
+      - run: pnpm --filter @extantape/payload-plugin-onetaxonomy test
