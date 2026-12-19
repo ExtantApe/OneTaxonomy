@@ -2,6 +2,13 @@
 
 Each audit lists what this repo promises, the tests that prove it, and the gaps: those closed in the same pass and those left, with why. Audits run after each feature or fix, and at least every 14 days while the repo has commits. Newest first.
 
+## 2026-12-19: Payload 3.97, and the lowest supported Payload in CI
+
+- Promises: the Payload plugin works on every Payload from its peer floor, `^3.80.0`, up; the repo's tests no longer pull the `mongodb` 6.x driver, whose alerts are fixed only in 7 (which `@payloadcms/db-mongodb` 3.97.0 brings with mongoose 9).
+- Covered: the repo's typecheck and the plugin's tests (251) on Payload 3.95.0, 3.96.0 and 3.97.0, each tried on its own before the lockfile moved to 3.97.0; on 3.97.0 also every package's tests and the example site's smoke test (74 checks). The same 251 plugin tests and its typecheck on 3.80.0, now a CI job ("test (lowest supported Payload)") that installs 3.80.0 at CI time. The lockfile has one `mongodb`, 7.10.1.
+- Gaps added: none. One test race fixed: "three runs started together" expected every refused run to say "Another run started this job", but a run that reads the job after the winner has claimed it is told the job is running (also a 409). It failed about one full-suite run in four; it now accepts either message.
+- Gaps skipped (and why): 3.81 to 3.94 are not each tested; the lowest and the highest are, and the peer range was not widened.
+
 ## 2026-12-12: bundle and ZIP refusals
 
 Scope: `packages/import/src/bundle.ts` and `zip.ts`. Tests in the import package went from 63 to 79, all in `test/bundle.test.ts`. No code changed.
