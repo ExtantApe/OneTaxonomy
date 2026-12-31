@@ -129,11 +129,14 @@ describe('the student page', () => {
     expect((screen.getByRole('button', { name: 'Yes' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('says the class may have ended when it can no longer be reached', async () => {
+  it('says the class may have ended when it can no longer be reached, and stops offering answers', async () => {
+    state = at('q1', { answered: 'yes' })
     await join()
     classroomDown = true
     await tick()
     expect(screen.getByRole('status').textContent).toContain('may have ended')
+    expect((screen.getByRole('button', { name: 'Yes' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.queryByText(/until answers close/)).toBeNull()
   })
 
   it('says when the class has ended', async () => {

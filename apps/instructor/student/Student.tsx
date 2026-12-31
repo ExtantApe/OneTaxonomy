@@ -105,6 +105,7 @@ export function Student({ classroom, code: given }: { classroom: Classroom; code
           question={question}
           scene={pack.scenes[question.scene]!}
           open={state.question.open}
+          lost={lost}
           sent={state.answered}
           send={async (value) => {
             try {
@@ -124,7 +125,7 @@ export function Student({ classroom, code: given }: { classroom: Classroom; code
   )
 }
 
-function Answering({ data, question, scene, open, sent, send }: { data: DatasetIndex; question: ClassQuestion; scene: Scene; open: boolean; sent: string | null; send: (value: string) => void }) {
+function Answering({ data, question, scene, open, lost, sent, send }: { data: DatasetIndex; question: ClassQuestion; scene: Scene; open: boolean; lost: boolean; sent: string | null; send: (value: string) => void }) {
   return (
     <section className="ot-lesson question" aria-labelledby="question">
       <h2 id="question">{question.prompt}</h2>
@@ -137,15 +138,15 @@ function Answering({ data, question, scene, open, sent, send }: { data: DatasetI
               ['cant-tell', "Can't tell"],
             ] as const
           ).map(([value, label]) => (
-            <button key={value} type="button" disabled={!open} aria-pressed={sent === value} onClick={() => send(value)}>
+            <button key={value} type="button" disabled={!open || lost} aria-pressed={sent === value} onClick={() => send(value)}>
               {label}
             </button>
           ))}
         </div>
       ) : (
-        <PickNode data={data} scene={scene} open={open} send={send} />
+        <PickNode data={data} scene={scene} open={open && !lost} send={send} />
       )}
-      <p aria-live="polite">{!open ? 'Answers are closed.' : sent !== null ? 'Answer sent. You can change it until answers close.' : ''}</p>
+      <p aria-live="polite">{lost ? '' : !open ? 'Answers are closed.' : sent !== null ? 'Answer sent. You can change it until answers close.' : ''}</p>
     </section>
   )
 }
