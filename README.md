@@ -2,7 +2,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="brand/oneorigin/marks/onetaxonomy-dark.svg"><img src="brand/oneorigin/marks/onetaxonomy-light.svg" alt="" width="96" height="96"></picture>
 
-A source-available framework for importing, curating, browsing and publishing **scientifically faithful** taxonomic classifications and phylogenetic trees: for developers, and for teachers, museums, researchers and animal keepers who don't write code.
+An open-source framework for importing, curating, browsing and publishing **scientifically faithful** taxonomic classifications and phylogenetic trees: for developers, and for teachers, museums, researchers and animal keepers who don't write code.
 
 Part of the [OneOrigin suite](https://github.com/ExtantApe/OnePhylogeny/blob/main/docs/oneorigin/README.md): four independent tools, with no subscriptions, that work alone or together. OneTaxonomy is the widest view, followed by [OneLineage](https://github.com/ExtantApe/OneLineage) (not built yet), [OnePhylogeny](https://github.com/ExtantApe/OnePhylogeny) and [OnePedigree](https://github.com/ExtantApe/OnePedigree).
 

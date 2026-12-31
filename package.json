@@ -1,7 +1,7 @@
 {
   "name": "onetaxonomy",
   "private": true,
-  "description": "OneTaxonomy: a source-available framework for importing, curating, browsing and publishing scientifically faithful taxonomic classifications and phylogenetic trees, with a TypeScript core, React components, a Payload plugin and a desktop studio.",
+  "description": "OneTaxonomy: an open-source framework for importing, curating, browsing and publishing scientifically faithful taxonomic classifications and phylogenetic trees, with a TypeScript core, React components, a Payload plugin and a desktop studio.",
   "keywords": [
     "taxonomy",
     "phylogeny",
