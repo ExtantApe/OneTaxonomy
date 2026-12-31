@@ -1,0 +1,15 @@
+[package]
+name = "classroom-server"
+version = "0.1.0"
+description = "The instructor app's classroom web server: local network only, choice answers only, everything in memory"
+license-file = "../../../LICENSE"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+getrandom = "0.3"
+
+# Not part of any outer workspace.
+[workspace]

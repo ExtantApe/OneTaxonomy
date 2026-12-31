@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@extantape/onetaxonomy-core": "workspace:^",
+    "@extantape/onetaxonomy-education": "workspace:^",
     "@extantape/onetaxonomy-import": "workspace:^"
   }
 }

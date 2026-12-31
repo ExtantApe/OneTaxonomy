@@ -1,0 +1,42 @@
+{
+  "name": "onetaxonomy-instructor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "OneTaxonomy instructor mode: lead a live class over the local network; students join in a browser with a short code.",
+  "scripts": {
+    "dev": "vite",
+    "build:student": "vite build --config vite.student.config.ts",
+    "build": "tsc --noEmit && vite build && vite build --config vite.student.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "tauri": "tauri",
+    "app:dev": "tauri dev",
+    "app:build": "tauri build"
+  },
+  "dependencies": {
+    "@extantape/onetaxonomy-core": "workspace:^",
+    "@extantape/onetaxonomy-education": "workspace:^",
+    "@extantape/onetaxonomy-import": "workspace:^",
+    "@extantape/onetaxonomy-react": "workspace:^",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-fs": "^2.8.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@extantape/onetaxonomy-layout": "workspace:^",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "jsdom": "^30.1.3",
+    "typescript": "^5.9.0",
+    "vite": "^7",
+    "vitest": "^4.1.12"
+  }
+}

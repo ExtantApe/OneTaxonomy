@@ -1,0 +1,22 @@
+[package]
+name = "onetaxonomy-instructor"
+version = "0.1.0"
+description = "OneTaxonomy instructor mode"
+authors = ["EXTANT APE"]
+license-file = "../../../LICENSE"
+edition = "2021"
+
+[lib]
+name = "onetaxonomy_instructor_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+classroom-server = { path = "../server" }
+if-addrs = "0.13"
+serde_json = "1"

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OneTaxonomy Instructor",
+  "version": "0.1.0",
+  "identifier": "com.extantape.onetaxonomy.instructor",
+  "build": {
+    "beforeDevCommand": "pnpm build:student && pnpm dev",
+    "devUrl": "http://localhost:1421",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "OneTaxonomy Instructor",
+        "width": 1200,
+        "height": 860,
+        "minWidth": 800,
+        "minHeight": 600
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg"
+    ],
+    "category": "Education",
+    "icon": [
+      "../../studio/src-tauri/icons/32x32.png",
+      "../../studio/src-tauri/icons/128x128.png",
+      "../../studio/src-tauri/icons/128x128@2x.png",
+      "../../studio/src-tauri/icons/icon.icns",
+      "../../studio/src-tauri/icons/icon.png"
+    ],
+    "resources": {
+      "../../../LICENSE": "LICENSE.txt",
+      "../../../NOTICE": "NOTICE.txt"
+    }
+  }
+}
