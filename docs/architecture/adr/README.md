@@ -15,3 +15,4 @@
 | [0011](0011-bundle-not-sqlite.md) | The Mac app keeps its work in files: a `.onetaxonomy` bundle, no SQLite for now | Accepted (2026-11-11) |
 | [0012](0012-payload-plugin.md) | The Payload plugin stores sealed snapshots whole and answers bounded questions about them | Accepted (2026-11-11) |
 | [0013](0013-agpl.md) | AGPL 3.0 only | Accepted (owner 2026-12-14, relayed) |
+| [0014](0014-classroom-on-the-local-network.md) | Instructor mode runs on the classroom's own network, with choice answers only | Accepted (owner 2026-12-31) |

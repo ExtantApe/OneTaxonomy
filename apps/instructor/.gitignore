@@ -1,0 +1,4 @@
+dist-student/
+src-tauri/gen/
+src-tauri/target/
+server/target/

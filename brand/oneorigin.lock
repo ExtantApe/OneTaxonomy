@@ -36,6 +36,7 @@
     "tokens.schema.json": "sha256:e7e38666c36015eab49cb802448567137ef6e44870a335ffe34eb89ed9bea3cc"
   },
   "outputs": {
+    "apps/instructor/src/oneorigin.css": "ot",
     "apps/studio/src/oneorigin.css": "ot"
   }
 }

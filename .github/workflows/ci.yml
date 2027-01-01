@@ -30,6 +30,9 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
+      # The instructor app's classroom server, which students' browsers talk to. It builds without Tauri's system libraries.
+      - name: Classroom server tests
+        run: cargo test --locked --manifest-path apps/instructor/server/Cargo.toml
       # Builds the example Payload site, starts it with a throwaway in-memory database on the runner, and checks it
       # over HTTP with sign-in cookies. About a minute.
       - name: Example site smoke test

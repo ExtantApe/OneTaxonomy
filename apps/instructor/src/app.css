@@ -1,0 +1,23 @@
+/* The instructor window, often projected: light and dark, large join details, keyboard focus always visible. */
+:root { color-scheme: light dark; --bg: #ffffff; --text: #1d2330; --border: #968485; --focus: #a65f20; --error: #b91c1c; }
+@media (prefers-color-scheme: dark) { :root { --bg: #12151b; --text: #e8ecf2; --border: #6b7383; --focus: #e7a066; --error: #f87171; } }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+main { max-width: 70rem; margin: 0 auto; padding: 1.5rem; }
+button, select, summary { font: inherit; min-height: 44px; }
+button, select { border: 1px solid var(--border); border-radius: 8px; padding: 0 1rem; margin: 0.25rem; background: var(--bg); color: var(--text); }
+button[aria-pressed='true'] { border-width: 3px; font-weight: 700; }
+button:disabled { opacity: 0.6; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+header, nav, footer, .join { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+header { justify-content: space-between; }
+.join img { background: #ffffff; image-rendering: pixelated; }
+.join span { display: block; }
+.address { font-size: 1.25rem; user-select: all; }
+.code { font-size: 3rem; font-weight: 700; letter-spacing: 0.2em; font-family: ui-monospace, monospace; user-select: all; }
+.scene-canvas { height: 28rem; }
+.questions { list-style: none; padding: 0; }
+table { border-collapse: collapse; margin-block: 0.5rem; }
+th, td { border: 1px solid var(--border); padding: 0.4rem 0.8rem; text-align: start; }
+caption { text-align: start; font-weight: 600; margin-block-end: 0.4rem; }
+.error { color: var(--error); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
