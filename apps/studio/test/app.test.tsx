@@ -63,6 +63,8 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
+const chooseSave = (what: 'view' | 'snapshot' | 'bundle') => fireEvent.change(screen.getByRole('combobox', { name: 'Save' }), { target: { value: what } })
+
 describe('the Mac app with the new tree formats and controls', () => {
   it('opens a NEXUS file through the open dialog, with skipped parts in the notes list', async () => {
     render(<App />)
@@ -100,12 +102,12 @@ describe('the Mac app with the new tree formats and controls', () => {
 
     // The open file is refused as a save target, before anything is written.
     vi.mocked(dialog.save).mockResolvedValueOnce('/made-up/two.nex')
-    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot…' }))
+    chooseSave('snapshot')
     await waitFor(() => expect(alert().textContent).toMatch(/^Could not save: That is the file you opened, and OneTaxonomy never writes over it\. Nothing was changed\./))
     expect(calls).toEqual([])
 
     vi.mocked(dialog.save).mockResolvedValueOnce('/made-up/two-rooted.snapshot.json')
-    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot…' }))
+    chooseSave('snapshot')
     await waitFor(() => expect(status().textContent).toMatch(/^Saved snapshot to two-rooted\.snapshot\.json\./))
     expect(vi.mocked(dialog.save).mock.calls.at(-1)![0]!.defaultPath).toBe('two-rooted.snapshot.json')
     expect(calls).toEqual(['write /made-up/two-rooted.snapshot.json.tmp', 'rename /made-up/two-rooted.snapshot.json.tmp -> /made-up/two-rooted.snapshot.json'])
@@ -143,8 +145,8 @@ describe('linking tree tips to taxa in the Mac app', () => {
     fireEvent.click(linkButton())
     const title = await screen.findByRole('heading', { level: 2, name: /^Link tips to taxa: / })
     await waitFor(() => expect(document.activeElement).toBe(title))
-    fireEvent.click(screen.getByRole('button', { name: `Accept all exact unique matches (${count})` }))
-    fireEvent.click(screen.getByRole('button', { name: `Make a new tree with these links (${count})` }))
+    fireEvent.click(screen.getByRole('button', { name: `Accept unique exact matches (${count})` }))
+    fireEvent.click(screen.getByRole('button', { name: `Make new tree (${count})` }))
   }
 
   it('says how to get taxa when a tree is opened alone, and Cancel returns focus to the button', async () => {
@@ -188,11 +190,11 @@ describe('linking tree tips to taxa in the Mac app', () => {
 
     // Neither file it came from may be written over.
     vi.mocked(dialog.save).mockResolvedValueOnce('/made-up/beta.nwk')
-    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot…' }))
+    chooseSave('snapshot')
     await waitFor(() => expect(alert().textContent).toMatch(/^Could not save: That is the file you opened/))
     expect(calls).toEqual([])
     vi.mocked(dialog.save).mockResolvedValueOnce('/made-up/checklist-linked.snapshot.json')
-    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot…' }))
+    chooseSave('snapshot')
     await waitFor(() => expect(status().textContent).toMatch(/^Saved snapshot to checklist-linked\.snapshot\.json\./))
     expect(vi.mocked(dialog.save).mock.calls.at(-1)![0]!.defaultPath).toBe('fixture-checklist-linked.snapshot.json')
     const saved = JSON.parse(written.get('/made-up/checklist-linked.snapshot.json')!) as DatasetSnapshot
@@ -242,7 +244,7 @@ describe('.onetaxonomy bundles in the Mac app', () => {
   const V1 = readFileSync(join(__dirname, '../../../fixtures/checklist.json'), 'utf8')
   const V2 = readFileSync(join(__dirname, '../../../fixtures/checklist-v2.json'), 'utf8')
   const header = () => document.querySelector('.app-header') as HTMLElement
-  const bundleButton = () => within(header()).getByRole('button', { name: 'Save as bundle…' })
+  const bundleButton = () => within(header()).getByRole('combobox', { name: 'Save' }) as HTMLSelectElement
   const madeBundle = (text: string, embed: boolean) => {
     const s = JSON.parse(text) as DatasetSnapshot
     const view = createView(indexDataset(s), { id: 'main', title: 'Release view', target: { kind: 'classification', id: 'fx:checklist' } })
@@ -261,22 +263,22 @@ describe('.onetaxonomy bundles in the Mac app', () => {
   it('saves the dataset and view as a bundle after one question, writes nothing on Cancel, and opens it again', async () => {
     render(<App />)
     await opened('/made-up/checklist.json', V1)
-    fireEvent.click(bundleButton())
+    chooseSave('bundle')
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: 'Save as bundle' })))
     expect(screen.getByText(/^It will hold 1 view, 0 lessons, 0 media files, made with fixture-checklist version 1\.$/)).toBeTruthy()
-    expect((screen.getByRole('checkbox', { name: /^Include the dataset \(\d+ KB\)/ }) as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByRole('checkbox', { name: /^Include dataset \(\d+ KB\)/ }) as HTMLInputElement).checked).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(document.activeElement).toBe(bundleButton()))
     expect(calls).toEqual([])
 
     // Cancelling the save dialog writes nothing either.
-    fireEvent.click(bundleButton())
+    chooseSave('bundle')
     vi.mocked(dialog.save).mockResolvedValueOnce(null)
     fireEvent.click(screen.getByRole('button', { name: 'Save bundle…' }))
     await waitFor(() => expect(document.activeElement).toBe(bundleButton()))
     expect(calls).toEqual([])
 
-    fireEvent.click(bundleButton())
+    chooseSave('bundle')
     vi.mocked(dialog.save).mockResolvedValueOnce('/made-up/checklist.onetaxonomy')
     fireEvent.click(screen.getByRole('button', { name: 'Save bundle…' }))
     await waitFor(() => expect(status().textContent).toMatch(/^Saved bundle to checklist\.onetaxonomy, with its dataset\./))

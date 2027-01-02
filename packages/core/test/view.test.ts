@@ -45,7 +45,7 @@ describe('views: actions, undo/redo, projection (M4 acceptance)', () => {
     const fossil = createView(st, { id: 'f', title: 'f', target: { kind: 'phylogeny', id: 'fossil' } })
     expect(applyViewAction(fossil, { type: 'setLayout', layout: 'time' }, st).layout.kind).toBe('time')
     const unrooted = createView(st, { id: 'u', title: 'u', target: { kind: 'phylogeny', id: 'polytomy' } })
-    expect(() => applyViewAction(unrooted, { type: 'setLayout', layout: 'phylogram' }, st)).toThrow(/invent them/)
+    expect(() => applyViewAction(unrooted, { type: 'setLayout', layout: 'phylogram' }, st)).toThrow(/No branch lengths with a stated unit/)
     // A dispatch that changes nothing adds no history entry.
     const h = createHistory(v)
     expect(dispatch(h, { type: 'expand', node: 'fx:1' }, cl)).toBe(h)

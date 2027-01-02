@@ -124,7 +124,7 @@ describe('Proposed mode in a view', () => {
     const v = createView(data, { id: 'v', title: 'x', target: { kind: 'phylogeny', id: phy.id } })
     expect(() => applyViewAction(v, { type: 'startProposal', proposal: start.proposal }, indexDataset({ ...snapshot, phylogenies: [{ ...phy, rooted: false }] }))).toThrow(/unrooted/i)
     const moved = applyViewAction(applyViewAction(v, start, data), { type: 'proposeMove', node: 't-testudines', to: 'amniota' }, data)
-    expect(() => applyViewAction(moved, { type: 'setLayout', layout: 'time' }, data)).toThrow(/invent/)
+    expect(() => applyViewAction(moved, { type: 'setLayout', layout: 'time' }, data)).toThrow(/no dates/)
   })
 
   it('travels with the view file and is checked on opening', () => {

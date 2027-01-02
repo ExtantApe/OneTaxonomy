@@ -108,7 +108,7 @@ export function relinkToAvailable(plan: Extract<BundleOpening, { kind: 'relink' 
   const { carried, notices, problems } = fit(carriedOf(plan.bundle), plan.available)
   if (problems.length) refuse(problems, `Can't relink to version ${plan.available.version}: some of the bundle doesn't fit it, so nothing was changed.`)
   const n = carried.views.length + carried.lessons.length
-  const moved = `Relinked ${plural(n, 'view or lesson', 'views and lessons')} from ${plan.pin.id} version ${plan.pin.version} to version ${plan.available.version}. The bundle file is unchanged; Save as bundle… writes the relinked copy.`
+  const moved = `Relinked ${plural(n, 'view or lesson', 'views and lessons')} from ${plan.pin.id} version ${plan.pin.version} to version ${plan.available.version}. The bundle file is unchanged; Save, then Bundle…, writes the relinked copy.`
   return { kind: 'show', snapshot: plan.available, carried, notices: [moved, ...plan.notes, ...notices] }
 }
 

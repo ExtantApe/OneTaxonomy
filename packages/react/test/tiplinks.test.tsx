@@ -97,7 +97,7 @@ describe('TipLinker', () => {
     expect(status(container).textContent).toBe('')
     for (const tip of ['Alphus primus', 'betus TERTIA', 'Gammus quintus', 'Zetus decimus', 'Nullus nemo']) expect(choice(tip).value).toBe('')
     expect(unlinked(container)).toEqual(['Alphus primus', 'betus TERTIA', 'Gammus quintus', 'Zetus decimus', 'Nullus nemo'])
-    const make = screen.getByRole('button', { name: 'Nothing to make: no link has changed' }) as HTMLButtonElement
+    const make = screen.getByRole('button', { name: 'Make new tree', description: 'No links changed' }) as HTMLButtonElement
     expect(make.disabled).toBe(true)
     // The table has a caption and column and row headers for screen readers.
     const table = screen.getByRole('table', { name: 'Tips and the taxa they are linked to' })
@@ -119,7 +119,7 @@ describe('TipLinker', () => {
 
   it('accepts all exact unique matches in one action that says how many, and leaves the rest', () => {
     const { container } = render(<TipLinker dataset={data} phylogeny="tree" onConfirm={() => {}} />)
-    const bulk = screen.getByRole('button', { name: 'Accept all exact unique matches (2)' })
+    const bulk = screen.getByRole('button', { name: 'Accept unique exact matches (2)' })
     fireEvent.click(bulk)
     expect(status(container).textContent).toBe('Accepted 2 exact unique matches.')
     expect(choice('Alphus primus').value).toBe('fx:5')
@@ -128,14 +128,14 @@ describe('TipLinker', () => {
     expect(choice('Zetus decimus').value).toBe('')
     expect(choice('Gammus quintus').value).toBe('')
     expect(unlinked(container)).toEqual(['Gammus quintus', 'Zetus decimus', 'Nullus nemo'])
-    expect((screen.getByRole('button', { name: 'No exact unique matches to accept' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: 'Accept unique exact matches', description: 'None found' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('never re-links a tip the person left unlinked when accepting all', () => {
     const { container } = render(<TipLinker dataset={data} phylogeny="tree" onConfirm={() => {}} />)
     fireEvent.change(choice('Alphus primus'), { target: { value: '' } })
     expect(status(container).textContent).toBe('Alphus primus left unlinked.')
-    fireEvent.click(screen.getByRole('button', { name: 'Accept all exact unique matches (1)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Accept unique exact matches (1)' }))
     expect(choice('Alphus primus').value).toBe('')
   })
 
@@ -147,7 +147,7 @@ describe('TipLinker', () => {
     expect(screen.queryByRole('button', { name: 'Accept Zetus nonus for Zetus decimus' })).toBeNull()
     fireEvent.change(choice('Gammus quintus'), { target: { value: 'other:1' } })
     expect(status(container).textContent).toBe('Linked Gammus quintus to Gammus quintus.')
-    expect(screen.getByRole('button', { name: 'Make a new tree with these links (2)' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Make new tree (2)' })).toBeTruthy()
   })
 
   it('finds another taxon by exact name from the keyboard: Enter links it, a missing name is said, Escape closes', () => {
@@ -197,8 +197,8 @@ describe('TipLinker', () => {
   it('hands a new record to onConfirm with only the changed tips, a free id, and the open snapshot untouched', () => {
     const onConfirm = vi.fn()
     render(<TipLinker dataset={data} phylogeny="tree" taken={['tree-linked']} version="2026-11-11" onConfirm={onConfirm} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Accept all exact unique matches (2)' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Make a new tree with these links (2)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Accept unique exact matches (2)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Make new tree (2)' }))
     const [record, changed] = onConfirm.mock.calls[0]! as [Phylogeny, number]
     expect(changed).toBe(2)
     expect(record.id).toBe('tree-linked-2')
@@ -221,7 +221,7 @@ describe('TipLinker', () => {
     render(<TipLinker dataset={mapped} phylogeny="tree" onConfirm={() => {}} />)
     expect(choice('Alphus primus').value).toBe('fx:6')
     // Accept all skips a tip that already has a link.
-    expect(screen.getByRole('button', { name: 'Accept all exact unique matches (1)' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Accept unique exact matches (1)' })).toBeTruthy()
     cleanup()
     const empty = indexDataset({ ...snapshot, checksum: undefined, names: [], concepts: [], classifications: [], phylogenies: [tree] } as DatasetSnapshot)
     render(<TipLinker dataset={empty} phylogeny="tree" headingLevel={3} labels={{ noConcepts: 'Nothing to link to here.' }} onConfirm={() => {}} />)

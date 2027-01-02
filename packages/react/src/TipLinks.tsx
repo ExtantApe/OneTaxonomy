@@ -10,7 +10,7 @@ export type TipCandidate = { concept: Id; status: NameStatus }
 
 /**
  * One tip and what its label matches. `unique` is exactly one concept, `ambiguous` several
- * (homonyms, splits), `none` none. `bulk` marks the matches "Accept all exact unique matches"
+ * (homonyms, splits), `none` none. `bulk` marks the matches "Accept unique exact matches"
  * may take: one concept, by its accepted name or a synonym. A single misapplied, provisional
  * or unknown usage is still proposed, but only accepted one at a time.
  */
@@ -24,7 +24,7 @@ export type TipMatch = {
   bulk: boolean
   /**
    * Only when nothing matches exactly: taxa whose names are close (`nearNameMatches`). Shown apart
-   * as "Possible matches", labelled as not exact, and never taken by "Accept all exact unique matches".
+   * as "Possible matches", labelled as not exact, and never taken by "Accept unique exact matches".
    */
   possible: NearMatch[]
 }
@@ -145,8 +145,8 @@ export const TIP_LINK_LABELS: TipLinkLabels = {
   findNone: 'No taxon in this dataset is called',
   findSeveral: 'taxa are called',
   accept: 'Accept',
-  acceptAll: 'Accept all exact unique matches',
-  acceptAllNone: 'No exact unique matches to accept',
+  acceptAll: 'Accept unique exact matches',
+  acceptAllNone: 'None found',
   accepted: 'Linked',
   acceptedAll: 'Accepted',
   linkedTo: 'to',
@@ -158,8 +158,8 @@ export const TIP_LINK_LABELS: TipLinkLabels = {
   noneUnlinked: 'Every tip is linked.',
   sameConcept: 'One taxon on several tips:',
   sameConceptHint: 'Comparison refuses a tree where one taxon is on two tips.',
-  confirm: 'Make a new tree with these links',
-  confirmNone: 'Nothing to make: no link has changed',
+  confirm: 'Make new tree',
+  confirmNone: 'No links changed',
   cancel: 'Cancel',
   unnamedTip: 'Unnamed tip',
   checkFirst: 'check before accepting',
@@ -214,7 +214,7 @@ const LIST_FILTERS: { value: ListFilter; label: 'listAll' | 'listNone' | 'listPo
 /**
  * The step where a person confirms tip-to-taxon links. Proposals come from exact names
  * (`proposeTipLinks`) and are shown, never applied: each tip is accepted, changed to another
- * taxon, or left unlinked, and unlinked tips are listed. "Accept all exact unique matches"
+ * taxon, or left unlinked, and unlinked tips are listed. "Accept unique exact matches"
  * is one explicit action that says how many it takes. Confirming hands a new record to
  * `onConfirm`. Focus moves to the title on opening; every change is said in a status region.
  */
@@ -350,9 +350,10 @@ export function TipLinker({ dataset, phylogeny, onConfirm, onCancel, taken = [],
         {said}
       </p>
       <div className="ot-inspector-actions">
-        <button type="button" disabled={!bulk.length} onClick={acceptAll}>
-          {bulk.length ? `${labels.acceptAll} (${bulk.length})` : labels.acceptAllNone}
+        <button type="button" disabled={!bulk.length} aria-describedby={bulk.length ? undefined : `${listId}-none-found`} onClick={acceptAll}>
+          {bulk.length ? `${labels.acceptAll} (${bulk.length})` : labels.acceptAll}
         </button>
+        {!bulk.length && <span id={`${listId}-none-found`} className="ot-hint">{labels.acceptAllNone}</span>}
       </div>
       {finding && (
         <datalist id={`${listId}-names`}>
@@ -540,9 +541,10 @@ export function TipLinker({ dataset, phylogeny, onConfirm, onCancel, taken = [],
         <p>{labels.noneUnlinked}</p>
       )}
       <div className="ot-inspector-actions">
-        <button type="button" disabled={!changed.length} onClick={confirm}>
-          {changed.length ? `${labels.confirm} (${changed.length})` : labels.confirmNone}
+        <button type="button" disabled={!changed.length} aria-describedby={changed.length ? undefined : `${listId}-unchanged`} onClick={confirm}>
+          {changed.length ? `${labels.confirm} (${changed.length})` : labels.confirm}
         </button>
+        {!changed.length && <span id={`${listId}-unchanged`} className="ot-hint">{labels.confirmNone}</span>}
         {onCancel && (
           <button type="button" onClick={onCancel}>
             {labels.cancel}
