@@ -146,7 +146,7 @@ export const TIP_LINK_LABELS: TipLinkLabels = {
   findSeveral: 'taxa are called',
   accept: 'Accept',
   acceptAll: 'Accept unique exact matches',
-  acceptAllNone: 'None found',
+  acceptAllNone: 'None left to accept',
   accepted: 'Linked',
   acceptedAll: 'Accepted',
   linkedTo: 'to',

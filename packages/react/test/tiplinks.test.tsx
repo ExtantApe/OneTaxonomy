@@ -128,7 +128,7 @@ describe('TipLinker', () => {
     expect(choice('Zetus decimus').value).toBe('')
     expect(choice('Gammus quintus').value).toBe('')
     expect(unlinked(container)).toEqual(['Gammus quintus', 'Zetus decimus', 'Nullus nemo'])
-    expect((screen.getByRole('button', { name: 'Accept unique exact matches', description: 'None found' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: 'Accept unique exact matches', description: 'None left to accept' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('never re-links a tip the person left unlinked when accepting all', () => {
