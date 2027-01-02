@@ -2,13 +2,13 @@
 
 A bundle keeps a piece of work together: the dataset, the views and lessons made with it, and media. It's a plain ZIP file, so you can open it with Finder, `unzip` or any ZIP library and read every file in it without OneTaxonomy. Why it's a file and not a database: [ADR 0011](adr/0011-bundle-not-sqlite.md).
 
-The code is `writeBundle` and `readBundle` in `@extantape/onetaxonomy-import` ([`bundle.ts`](../../packages/import/src/bundle.ts)). The Mac app's Save as bundle… and Open… use them.
+The code is `writeBundle` and `readBundle` in `@extantape/onetaxonomy-import` ([`bundle.ts`](../../packages/import/src/bundle.ts)). The Mac app's Save → Bundle… and Open… use them.
 
 ## Layout
 
 ```
 manifest.json                         always, and first
-snapshots/<id>-<version>.json         the dataset, if it's embedded: a sealed snapshot, the same text Save snapshot… writes
+snapshots/<id>-<version>.json         the dataset, if it's embedded: a sealed snapshot, the same text Save → Snapshot… writes
 views/<view id>.view.json             one per view
 lessons/<lesson id>.lesson.json       one per lesson
 media/<name>                          images and other media, in their own formats
@@ -77,9 +77,9 @@ Files in the ZIP that the manifest doesn't list are left out, and a note says wh
 
 ## In the Mac app
 
-- **Save as bundle…** asks one question, whether to include the dataset (on by default; without it the bundle opens only where that snapshot is opened first), shows what will go in, and lists anything made with another version of the dataset that will point to the one on screen. Cancel writes nothing. The file is written to a temporary name and renamed into place, and the file that was opened is never written over.
-- **Open…** reads `.onetaxonomy` files. A damaged bundle is refused with every problem listed, and what was open stays open. If the open dataset is the pinned one, the bundle opens without a question. If it's another version of the same dataset (same id; different version, or same version with different contents), the app asks: keep the pinned version (only possible when it's embedded), or relink to the open one. Relinking checks every view and lesson against the open version first and is refused whole if any doesn't fit. Neither choice changes the bundle file; Save as bundle… writes a new one.
-- Lessons and media in a bundle are kept and written back out on the next Save as bundle…; the Mac app doesn't show or edit them yet.
+- **Save → Bundle…** asks one question, whether to include the dataset (on by default; without it the bundle opens only where that snapshot is opened first), shows what will go in, and lists anything made with another version of the dataset that will point to the one on screen. Cancel writes nothing. The file is written to a temporary name and renamed into place, and the file that was opened is never written over.
+- **Open…** reads `.onetaxonomy` files. A damaged bundle is refused with every problem listed, and what was open stays open. If the open dataset is the pinned one, the bundle opens without a question. If it's another version of the same dataset (same id; different version, or same version with different contents), the app asks: keep the pinned version (only possible when it's embedded), or relink to the open one. Relinking checks every view and lesson against the open version first and is refused whole if any doesn't fit. Neither choice changes the bundle file; Save → Bundle… writes a new one.
+- Lessons and media in a bundle are kept and written back out on the next Save → Bundle…; the Mac app doesn't show or edit them yet.
 - The Mac app opens bundles with one pinned dataset. The format allows several.
 
 ## Reading one by hand

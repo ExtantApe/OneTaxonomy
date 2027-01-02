@@ -98,7 +98,7 @@ export function useTaxonomyView(dataset: DatasetIndex, initial: TaxonomicView, {
 
 export type ExplorerLabels = PhyloLabels & Record<
   | 'undo' | 'redo' | 'expandAll' | 'collapseAll' | 'rotate' | 'layout' | 'status' | 'statusFilter' | 'allStatuses' | 'outline' | 'details' | 'nothingSelected' | 'clade' | 'group' | 'hidden' | 'rank' | 'lifeStatus' | 'focus' | 'unfocus'
-  | 'zoomIn' | 'zoomOut' | 'fit' | 'download' | 'print' | 'canvas' | 'controls' | 'dragHint'
+  | 'zoomIn' | 'zoomOut' | 'fit' | 'download' | 'print' | 'canvas' | 'controls' | 'dragHint' | 'keys' | 'foldHint'
   | 'propose' | 'proposalTitle' | 'proposalAuthor' | 'proposalStart' | 'proposalCancel' | 'proposalHint' | 'proposalBy' | 'proposalLeave' | 'proposalNoMoves' | 'proposalUnder' | 'proposalRoot'
   | 'proposalRevert' | 'proposalAccepted' | 'proposalProposed' | 'proposalMoveUnder' | 'proposalGained' | 'proposalLost' | 'proposalCompare' | 'proposalDefaultTitle'
   | 'overlays' | 'support' | 'extinction' | 'trait' | 'noTrait' | 'noStatedValue' | 'mixed' | 'weakSupport'
@@ -123,7 +123,7 @@ const LABELS: ExplorerLabels = {
   allStatuses: 'Living, extinct and unknown',
   outline: 'Tree outline',
   details: 'Details',
-  nothingSelected: 'Choose a taxon in the tree or the outline.',
+  nothingSelected: 'Select a taxon.',
   clade: 'Clade',
   group: 'Group',
   hidden: 'not shown',
@@ -157,7 +157,9 @@ const LABELS: ExplorerLabels = {
   proposalLost: 'Loses',
   proposalCompare: 'Compare with the accepted arrangement',
   proposalDefaultTitle: 'My proposal',
-  dragHint: 'Drag a taxon up or down to reorder it among its siblings, or use Move up and Move down here; double-click a branch to fold it.',
+  dragHint: 'Drag to reorder.',
+  keys: 'Keys and clicks',
+  foldHint: 'Double-click a branch to fold it.',
   overlays: 'Overlays',
   support: 'Support values',
   extinction: 'Extinct and fossils',
@@ -809,12 +811,20 @@ export function Explorer({ dataset, initialView, title, height = '32rem', labels
                 {renderDetails?.(node.id)}
               </>
             ) : (
-              <p className="ot-hint">
-                <Icon name="info" />
-                <span>
-                  {labels.nothingSelected} {labels.dragHint} {labels.multiHint} {labels.keyboardHint}
-                </span>
-              </p>
+              <>
+                <p className="ot-hint">
+                  <Icon name="info" />
+                  <span>
+                    {labels.nothingSelected} {labels.dragHint}
+                  </span>
+                </p>
+                <details>
+                  <summary>{labels.keys}</summary>
+                  <p className="ot-hint">
+                    {labels.foldHint} {labels.multiHint} {labels.keyboardHint}
+                  </p>
+                </details>
+              </>
             )}
           </section>
         </div>

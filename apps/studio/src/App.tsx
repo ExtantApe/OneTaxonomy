@@ -59,12 +59,12 @@ export function App() {
   const [addedPaths, setAddedPaths] = useState<string[]>([])
   // What the dataset on screen was made with, for the suggested file name: '' when it is the opened file as it was.
   const [derived, setDerived] = useState<'' | 'rooted' | 'linked' | 'with-trees'>('')
-  // Views, lessons and media from an opened bundle: Save as bundle… writes them back out.
+  // Views, lessons and media from an opened bundle: saving a bundle writes them back out.
   const [carried, setCarried] = useState<Carried>(NOTHING_CARRIED)
   const linkButton = useRef<HTMLButtonElement>(null)
   const openButton = useRef<HTMLButtonElement>(null)
   const settingsButton = useRef<HTMLButtonElement>(null)
-  const bundleButton = useRef<HTMLButtonElement>(null)
+  const bundleButton = useRef<HTMLSelectElement>(null)
 
   useEffect(() => {
     void loadSettings().then((s) => {
@@ -239,9 +239,9 @@ export function App() {
     }
   }
   const addRooted = (record: Phylogeny) =>
-    addDerived(record, 'rooted', `Made a new tree, “${record.title}”, and showed it. ${baseName(openedPath)} is unchanged; Save snapshot… writes both trees to a new file.`)
+    addDerived(record, 'rooted', `Made a new tree, “${record.title}”, and showed it. ${baseName(openedPath)} is unchanged; Save, then Snapshot…, writes both trees to a new file.`)
   const addLinked = (record: Phylogeny, changed: number) => {
-    if (addDerived(record, 'linked', `Made a new tree, “${record.title}”, with ${plural(changed, 'tip link', 'tip links')} changed, and showed it. ${baseName(openedPath)} is unchanged; Save snapshot… writes it to a new file.`)) linkButton.current?.focus()
+    if (addDerived(record, 'linked', `Made a new tree, “${record.title}”, with ${plural(changed, 'tip link', 'tip links')} changed, and showed it. ${baseName(openedPath)} is unchanged; Save, then Snapshot…, writes it to a new file.`)) linkButton.current?.focus()
   }
 
   // Trees from another file join the open dataset, so their tips can be linked to its taxa. The open file is unchanged.
@@ -294,9 +294,25 @@ export function App() {
         <button ref={openButton} type="button" onClick={() => void open()}>Open…</button>
         <button type="button" disabled={!dataset} onClick={() => void openView()}>Open view…</button>
         <button type="button" disabled={!snapshot} onClick={() => void addTree()}>Add tree…</button>
-        <button type="button" disabled={!view} onClick={() => void save(`${fileName.replace(/\.[^.]+$/, '') || 'view'}.view.json`, () => serializeView(currentView.current ?? view!), 'Saved view to')}>Save view…</button>
-        <button type="button" disabled={!snapshot} onClick={() => void save(`${snapshot?.id ?? 'dataset'}${derived ? `-${derived}` : ''}.snapshot.json`, () => sealedJson(snapshot!), 'Saved snapshot to')}>Save snapshot…</button>
-        <button ref={bundleButton} type="button" disabled={!snapshot} aria-expanded={pending?.kind === 'bundle-save'} onClick={startBundleSave}>Save as bundle…</button>
+        <select
+          ref={bundleButton}
+          aria-label="Save"
+          value=""
+          disabled={!snapshot && !view}
+          onChange={(e) => {
+            const what = e.target.value
+            if (what === 'view' && view) void save(`${fileName.replace(/\.[^.]+$/, '') || 'view'}.view.json`, () => serializeView(currentView.current ?? view!), 'Saved view to')
+            if (what === 'snapshot' && snapshot) void save(`${snapshot?.id ?? 'dataset'}${derived ? `-${derived}` : ''}.snapshot.json`, () => sealedJson(snapshot!), 'Saved snapshot to')
+            if (what === 'bundle' && snapshot) startBundleSave()
+          }}
+        >
+          <option value="" disabled>
+            Save…
+          </option>
+          <option value="view" disabled={!view}>View…</option>
+          <option value="snapshot" disabled={!snapshot}>Snapshot…</option>
+          <option value="bundle" disabled={!snapshot}>Bundle…</option>
+        </select>
         {targets.length > 1 && (
           <label>
             Show{' '}
@@ -519,8 +535,9 @@ function BundleSaveForm({ pending, snapshot, onSave, onCancel }: { pending: Extr
       </p>
       <label className="app-field" style={{ display: 'flex', gap: 8 }}>
         <input type="checkbox" checked={embed} onChange={(e) => setEmbed(e.target.checked)} />
-        Include the dataset ({kb(pending.size)}), so the bundle opens on any Mac without it
+        Include dataset ({kb(pending.size)})
       </label>
+      {embed && <p className="app-hint">Opens on any Mac.</p>}
       {!embed && <p className="app-hint">Without it, the bundle names the dataset by id, version and checksum, and opens only where that snapshot is opened first.</p>}
       {relinked.length > 0 && (
         <div>

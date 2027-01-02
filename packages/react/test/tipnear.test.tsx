@@ -102,7 +102,7 @@ describe('TipLinker possible matches', () => {
     // In the row's list too, in its own group.
     const group = choice('Alphus_primus').querySelector('optgroup[label="Possible matches (not exact)"]')!
     expect(group.textContent).toMatch(/^Alphus primus .*\(not exact\)$/)
-    fireEvent.click(screen.getByRole('button', { name: 'Accept all exact unique matches (1)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Accept unique exact matches (1)' }))
     expect(status(container).textContent).toBe('Accepted 1 exact unique match.')
     expect(choice('Alphus secundus').value).toBe('fx:6')
     expect(choice('Alphus_primus').value).toBe('')
@@ -118,7 +118,7 @@ describe('TipLinker possible matches', () => {
     expect(status(container).textContent).toBe('Linked Deltus_septimus_MZUSP1234 to Deltus septimus (not exact).')
     expect(choice('Deltus_septimus_MZUSP1234').value).toBe('fx:18')
     expect(link.getAttribute('aria-pressed')).toBe('true')
-    fireEvent.click(screen.getByRole('button', { name: 'Make a new tree with these links (1)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Make new tree (1)' }))
     expect((onConfirm.mock.calls[0]![0] as Phylogeny).nodes.find((n) => n.id === 't4')!.annotations!.conceptLink).toMatchObject({ basis: 'near-name-confirmed' })
     fireEvent.click(link)
     expect(status(container).textContent).toBe('Deltus_septimus_MZUSP1234 left unlinked.')
@@ -158,7 +158,7 @@ describe('TipLinker on long trees', () => {
     fireEvent.click(previous)
     expect(document.activeElement).toBe(next)
     // Every tip still counts, whatever page is shown.
-    expect(screen.getByRole('button', { name: 'Accept all exact unique matches (5)' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Accept unique exact matches (5)' })).toBeTruthy()
   })
 
   it('narrows the list to one kind of match, with counts, and rows stay as they are linked', () => {

@@ -225,7 +225,7 @@ export function applyViewAction(view: TaxonomicView, action: ViewAction, dataset
     case 'removeHighlight':
       return { ...view, highlights: view.highlights.filter((h) => h.id !== action.id) }
     case 'setLayout': {
-      const problem = view.proposal?.moves.length && action.layout === 'time' ? 'A proposed arrangement has no dates: a time scale would invent them' : layoutProblem(dataset, view.target, action.layout)
+      const problem = view.proposal?.moves.length && action.layout === 'time' ? 'A proposed arrangement has no dates' : layoutProblem(dataset, view.target, action.layout)
       if (problem) throw new ViewActionError(problem, action)
       return { ...view, layout: { kind: action.layout } }
     }
@@ -302,13 +302,13 @@ const structuredCloneFilter = (f: ViewFilter): ViewFilter => ({
 /** Why a layout can't show this hierarchy truthfully (null = it can). */
 export function layoutProblem(dataset: DatasetIndex, target: ViewTarget, layout: LayoutKind): string | null {
   if (target.kind === 'classification') {
-    return layout === 'phylogram' || layout === 'time' ? 'A classification has no branch lengths or ages: use rectangular, radial or sunburst' : null
+    return layout === 'phylogram' || layout === 'time' ? 'A classification has no branch lengths or ages' : null
   }
-  if (layout === 'sunburst') return 'Sunburst is for classifications (nested ranks), not phylogenies'
+  if (layout === 'sunburst') return 'Sunburst is only for classifications'
   const p = dataset.phylogeny(target.id).phylogeny
   if (layout === 'phylogram' && (!p.lengthUnit || p.lengthUnit === 'unspecified' || !p.edges.some((e) => e.length !== undefined)))
-    return 'This hypothesis has no branch lengths with a stated unit: a phylogram would invent them'
-  if (layout === 'time' && !p.timeCalibrated) return 'This hypothesis is not time-calibrated: a time scale would invent dates'
+    return 'No branch lengths with a stated unit'
+  if (layout === 'time' && !p.timeCalibrated) return 'Not time-calibrated'
   return null
 }
 

@@ -65,7 +65,7 @@ describe('opening a bundle in the Mac app', () => {
     expect(relinked.snapshot).toBe(v2)
     expect(relinked.carried.views[0]!.snapshot).toEqual(pinOf(v2))
     expect(relinked.carried.lessons[0]!.snapshot).toEqual(pinOf(v2))
-    expect(relinked.notices[0]).toBe('Relinked 2 views and lessons from fixture-checklist version 1 to version 2. The bundle file is unchanged; Save as bundle… writes the relinked copy.')
+    expect(relinked.notices[0]).toBe('Relinked 2 views and lessons from fixture-checklist version 1 to version 2. The bundle file is unchanged; Save, then Bundle…, writes the relinked copy.')
   })
 
   it('names a same-version, different-contents dataset by checksum', async () => {

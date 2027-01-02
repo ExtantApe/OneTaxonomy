@@ -335,13 +335,13 @@ describe('reasons and targets', () => {
     render(<Explorer dataset={cl} initialView={clView()} title="Checklist" />)
     const select = screen.getByRole('combobox', { name: /Layout/ })
     const reason = document.getElementById(select.getAttribute('aria-describedby')!)!
-    expect(reason.textContent).toBe('Not available here: phylogram and time: A classification has no branch lengths or ages: use rectangular, radial or sunburst.')
+    expect(reason.textContent).toBe('Not available here: phylogram and time: A classification has no branch lengths or ages.')
     expect(reason.checkVisibility?.() ?? true).toBe(true)
     expect(reason.closest('[role="toolbar"]')).toBeNull()
     cleanup()
     // Amniotes has no branch lengths and isn't dated: two reasons, one sentence each.
     render(<Explorer dataset={am} initialView={createView(am, { id: 'v', title: 'A', target: { kind: 'phylogeny', id: 'archelosauria' } })} title="A" />)
-    expect(document.querySelector('.ot-layout-reasons')!.textContent).toBe('Not available here: phylogram: This hypothesis has no branch lengths with a stated unit: a phylogram would invent them. time: This hypothesis is not time-calibrated: a time scale would invent dates.')
+    expect(document.querySelector('.ot-layout-reasons')!.textContent).toBe('Not available here: phylogram: No branch lengths with a stated unit. time: Not time-calibrated.')
   })
 
   it('fold arrows in the outline are 24 px targets (WCAG 2.5.8)', () => {
